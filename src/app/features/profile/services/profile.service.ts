@@ -1,0 +1,32 @@
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+
+import { AuthService } from '../../../core/services/auth.service';
+import { UserProfile, UpdateProfileRequest } from '../../../core/models/user.model';
+import { environment } from '../../../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class ProfileService {
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+  private readonly usersUrl = `${environment.apiUrl}/users`;
+
+  getCurrentUsername(): string | null {
+    return this.authService.getUsername();
+  }
+
+  getProfile(username: string): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.usersUrl}/${encodeURIComponent(username)}`);
+  }
+
+  updateMyProfile(request: UpdateProfileRequest): Observable<UserProfile> {
+    return this.http.put<UserProfile>(`${this.usersUrl}/me`, request);
+  }
+
+  uploadProfileImage(file: File): Observable<UserProfile> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<UserProfile>(`${this.usersUrl}/me/profile-image`, formData);
+  }
+}
