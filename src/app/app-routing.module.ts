@@ -17,10 +17,14 @@ const routes: Routes = [
     canActivate: [adminGuard],
     loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
   },
+  {
+    path: 'login',
+    loadChildren: () => import('./features/auth/auth.module').then((m) => m.AuthModule),
+  },
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { enableViewTransitions: true })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

@@ -1,89 +1,32 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, of, throwError } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
 
+import { AuthService } from '../../../core/services/auth.service';
 import { UserProfile, UpdateProfileRequest } from '../../../core/models/user.model';
-
-const MOCK_PROFILES: UserProfile[] = [
-  {
-    id: 1,
-    username: 'marko',
-    region: 'Vojvodina, Serbia',
-    bio: 'bio1',
-    recipeCount: 2,
-  },
-  {
-    id: 2,
-    username: 'jelena',
-    region: 'Sumadija, Serbia',
-    bio: 'bio2',
-    recipeCount: 2,
-  },
-  {
-    id: 3,
-    username: 'ana',
-    region: 'Macva, Serbia',
-    recipeCount: 1,
-  },
-];
-
-const MOCK_REGIONS: string[] = [
-  'Vojvodina, Serbia',
-  'Belgrade, Serbia',
-  'Sumadija, Serbia',
-  'Macva, Serbia',
-  'Zlatibor, Serbia',
-  'Eastern Serbia, Serbia',
-  'Southern Serbia, Serbia',
-  'Bosnia and Herzegovina',
-  'Montenegro',
-  'Dalmatia, Croatia',
-  'Slavonia, Croatia',
-  'North Macedonia',
-  'Hungary',
-  'Greece',
-  'Italy',
-];
-
-const MOCK_CURRENT_USERNAME = 'marko';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+  private readonly usersUrl = `${environment.apiUrl}/users`;
+
   getCurrentUsername(): string | null {
-    return MOCK_CURRENT_USERNAME;
+    return this.authService.getUsername();
   }
 
   getProfile(username: string): Observable<UserProfile> {
-    const profile = MOCK_PROFILES.find((p) => p.username === username);
-    if (!profile) {
-      return throwError(() => new Error(`Profile with username "${username}" not found.`));
-    }
-    return of(profile).pipe(delay(300));
-  }
-
-  getRegions(): Observable<string[]> {
-    return of(MOCK_REGIONS).pipe(delay(200));
+    return this.http.get<UserProfile>(`${this.usersUrl}/${encodeURIComponent(username)}`);
   }
 
   updateMyProfile(request: UpdateProfileRequest): Observable<UserProfile> {
-    const profile = this.findCurrentProfile();
-    if (!profile) {
-      return throwError(() => new Error('Not logged in.'));
-    }
-    profile.region = request.region ?? undefined;
-    profile.bio = request.bio ?? undefined;
-    return of({ ...profile }).pipe(delay(300));
+    return this.http.put<UserProfile>(`${this.usersUrl}/me`, request);
   }
 
   uploadProfileImage(file: File): Observable<UserProfile> {
-    const profile = this.findCurrentProfile();
-    if (!profile) {
-      return throwError(() => new Error('Not logged in.'));
-    }
-    profile.profileImage = URL.createObjectURL(file);
-    return of({ ...profile }).pipe(delay(500));
-  }
-
-  private findCurrentProfile(): UserProfile | undefined {
-    return MOCK_PROFILES.find((p) => p.username === MOCK_CURRENT_USERNAME);
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<UserProfile>(`${this.usersUrl}/me/profile-image`, formData);
   }
 }

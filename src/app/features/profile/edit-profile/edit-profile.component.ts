@@ -9,9 +9,10 @@ import {
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Observable, forkJoin, map, of, startWith, switchMap } from 'rxjs';
-
+import { CurrentUserService } from '../../../core/services/current-user.service';
 import { UserProfile } from '../../../core/models/user.model';
 import { ProfileService } from '../services/profile.service';
+import { RegionService } from '../../../core/services/region.service';
 
 const DEFAULT_AVATAR_URL = 'images/default-avatar.svg';
 const MAX_IMAGE_SIZE_MB = 5;
@@ -38,6 +39,8 @@ export class EditProfile implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly profileService = inject(ProfileService);
+  private readonly currentUser = inject(CurrentUserService);
+  private readonly regionService = inject(RegionService);
 
   readonly defaultAvatarUrl = DEFAULT_AVATAR_URL;
   readonly maxImageSizeMb = MAX_IMAGE_SIZE_MB;
@@ -67,7 +70,7 @@ export class EditProfile implements OnInit, OnDestroy {
 
     forkJoin([
       this.profileService.getProfile(username),
-      this.profileService.getRegions(),
+      this.regionService.getRegions().pipe(map((regions) => regions.map((r) => r.name))),
     ]).subscribe({
       next: ([profile, regions]) => {
         this.profile = profile;
@@ -141,7 +144,8 @@ export class EditProfile implements OnInit, OnDestroy {
         ),
       )
       .subscribe({
-        next: () => {
+        next: (profile) => {
+          this.currentUser.update(profile);
           this.snackBar.open('Profile updated', 'OK', { duration: 3000 });
           this.router.navigate(['/profile']);
         },
