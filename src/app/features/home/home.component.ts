@@ -12,6 +12,8 @@ interface NavLink {
   label: string;
   icon: string;
   route: string;
+  /** False while the page does not exist yet; the button is shown disabled. */
+  available: boolean;
 }
 
 @Component({
@@ -24,18 +26,20 @@ export class Home implements OnInit {
   private readonly homeService = inject(HomeService);
 
   /** Only a logged-in user has an ingredient list, so only they see "What I can cook". */
-  readonly isLoggedIn = this.homeService.getCurrentUsername() !== null;
+  get isLoggedIn(): boolean {
+    return this.homeService.getCurrentUsername() !== null;
+  }
 
   /** Popular recipes are the default view (per the spec). */
   view: HomeView = 'popular';
   recipes$!: Observable<RecipeSummary[] | CookableRecipe[]>;
 
   readonly navLinks: NavLink[] = [
-    { label: 'Search recipes', icon: 'search', route: '/search' },
-    { label: 'My ingredients', icon: 'kitchen', route: '/ingredients' },
-    { label: 'Shopping lists', icon: 'shopping_cart', route: '/shopping-lists' },
-    { label: 'Recipe map', icon: 'public', route: '/map' },
-    { label: 'Profile', icon: 'person', route: '/profile' },
+    { label: 'Search recipes', icon: 'search', route: '/search', available: false },
+    { label: 'My ingredients', icon: 'kitchen', route: '/ingredients', available: false },
+    { label: 'Shopping lists', icon: 'shopping_cart', route: '/shopping-lists', available: false },
+    { label: 'Recipe map', icon: 'public', route: '/map', available: false },
+    { label: 'Profile', icon: 'person', route: '/profile', available: true },
   ];
 
   ngOnInit(): void {
