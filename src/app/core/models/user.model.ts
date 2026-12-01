@@ -1,9 +1,9 @@
 export interface UserProfile {
   id: number;
   username: string;
-  profileImage?: string;
-  region?: string;
-  bio?: string;
+  profileImage?: string | null;
+  region?: string | null;
+  bio?: string | null;
   recipeCount: number;
 }
 

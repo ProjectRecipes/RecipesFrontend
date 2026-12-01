@@ -1,0 +1,47 @@
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 8px;
+  background: var(--mat-sys-surface-container);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  font: var(--mat-sys-title-large);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+.app-content {
+  min-height: calc(100% - 64px);
+}
+
+.avatar-button {
+  padding: 0;
+  overflow: hidden;
+}
+
+.toolbar-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--mat-sys-outline-variant);
+  transition: border-color 150ms ease;
+}
+
+.avatar-button:hover .toolbar-avatar {
+  border-color: var(--mat-sys-primary);
+}

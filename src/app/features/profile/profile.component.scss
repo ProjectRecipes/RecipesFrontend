@@ -151,6 +151,78 @@ mat-card-content {
   }
 }
 
-.edit-button {
+.own-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 4px;
+}
+
+.avatar-button {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: zoom-in;
+  transition: transform 200ms ease;
+
+  &:hover {
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--mat-sys-primary);
+    outline-offset: 3px;
+  }
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.75);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  animation: lightbox-fade 200ms ease-out;
+}
+
+.lightbox-image {
+  max-width: min(90vw, 600px);
+  max-height: 80vh;
+  border-radius: 24px;
+  object-fit: contain;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  animation: lightbox-zoom 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: #fff;
+}
+
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lightbox-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox-image {
+    animation: none;
+  }
 }

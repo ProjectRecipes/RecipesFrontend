@@ -5,12 +5,27 @@
         <div class="banner" aria-hidden="true"></div>
 
         <div class="header">
-          <img
-            class="avatar"
-            [src]="state.profile.profileImage || defaultAvatarUrl"
-            [alt]="'Profile picture of ' + state.profile.username"
-            (error)="onAvatarError($event)"
-          />
+          @if (state.profile.profileImage; as imageUrl) {
+            <button
+              type="button"
+              class="avatar-button"
+              (click)="openImage(imageUrl)"
+              aria-label="Enlarge profile picture"
+            >
+              <img
+                class="avatar"
+                [src]="imageUrl"
+                [alt]="'Profile picture of ' + state.profile.username"
+                (error)="onAvatarError($event)"
+              />
+            </button>
+          } @else {
+            <img
+              class="avatar"
+              [src]="defaultAvatarUrl"
+              [alt]="'Profile picture of ' + state.profile.username"
+            />
+          }
 
           <div class="identity">
             <h1 class="username">
@@ -34,10 +49,16 @@
           </div>
 
           @if (state.isOwn) {
-            <a mat-stroked-button class="edit-button" routerLink="/profile/edit">
-              <mat-icon aria-hidden="true">edit</mat-icon>
-              Edit profile
-            </a>
+            <div class="own-actions">
+              <a mat-stroked-button routerLink="/profile/edit">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Edit profile
+              </a>
+              <button mat-button type="button" (click)="logout()">
+                <mat-icon aria-hidden="true">logout</mat-icon>
+                Log out
+              </button>
+            </div>
           }
         </div>
 
@@ -59,17 +80,41 @@
         <p>There is no user with the username "{{ state.username }}".</p>
         <a mat-flat-button routerLink="/">Back to home</a>
       </div>
+    } @else if (state.status === 'error') {
+      <div class="message">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <h1>Something went wrong</h1>
+        <p>The profile could not be loaded. Please try again later.</p>
+        <a mat-flat-button routerLink="/">Back to home</a>
+      </div>
     } @else {
       <div class="message">
         <mat-icon aria-hidden="true">lock</mat-icon>
         <h1>You are not logged in</h1>
         <p>Log in to see your profile.</p>
-        <a mat-flat-button routerLink="/">Back to home</a>
+        <a mat-flat-button routerLink="/login">Log in</a>
       </div>
     }
   } @else {
     <div class="loading">
       <mat-spinner diameter="40" />
+    </div>
+  }
+
+  @if (zoomedImageUrl) {
+     <div
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Profile picture"
+      tabindex="-1"
+      (click)="closeImage()"
+      (keydown.escape)="closeImage()"
+    >
+      <img class="lightbox-image" [src]="zoomedImageUrl" alt="Enlarged profile picture" />
+      <button mat-icon-button class="lightbox-close" type="button" aria-label="Close">
+        <mat-icon>close</mat-icon>
+      </button>
     </div>
   }
 </section>
