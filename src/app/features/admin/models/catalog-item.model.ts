@@ -1,7 +1,6 @@
 export interface CatalogItem {
   id: number;
   name: string;
-  description?: string;
 }
 
 export type CatalogType =

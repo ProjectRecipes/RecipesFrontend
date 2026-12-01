@@ -1,10 +1,15 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-// Temporary check until login (US-1.B) is finished:
-// the role will later come from the JWT token / AuthService.
-export const adminGuard: CanActivateFn = () => {
+import { AuthService } from '../services/auth.service';
+
+/** Allows only a logged-in administrator; others go to login or the home page. */
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const authService = inject(AuthService);
   const router = inject(Router);
-  const isAdmin = localStorage.getItem('role') === 'ADMIN';
-  return isAdmin ? true : router.createUrlTree(['/']);
+
+  if (!authService.isLoggedIn()) {
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return authService.isAdmin() ? true : router.createUrlTree(['/']);
 };

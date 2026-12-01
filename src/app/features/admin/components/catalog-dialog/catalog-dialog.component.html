@@ -10,17 +10,9 @@
       } @else if (form.controls.name.hasError('minlength')) {
         <mat-error>Name must have at least 2 characters.</mat-error>
       } @else if (form.controls.name.hasError('maxlength')) {
-        <mat-error>Name can have at most 50 characters.</mat-error>
+        <mat-error>Name can have at most 100 characters.</mat-error>
       } @else if (form.controls.name.hasError('notUnique')) {
         <mat-error>This name already exists.</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Description (optional)</mat-label>
-      <textarea matInput formControlName="description" rows="3"></textarea>
-      @if (form.controls.description.hasError('maxlength')) {
-        <mat-error>Description can have at most 200 characters.</mat-error>
       }
     </mat-form-field>
   </mat-dialog-content>

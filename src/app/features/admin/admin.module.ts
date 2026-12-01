@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { SharedModule } from '../../shared/shared.module';
 import { AdminRoutingModule } from './admin-routing.module';
@@ -36,6 +38,8 @@ import { CatalogDialog } from './components/catalog-dialog/catalog-dialog.compon
     MatDialogModule,
     MatTabsModule,
     MatTooltipModule,
+    MatSnackBarModule,
+    MatProgressBarModule,
   ],
 })
 export class AdminModule {}
