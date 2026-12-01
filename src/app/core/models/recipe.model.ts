@@ -33,7 +33,7 @@ export interface RecipeSummary {
   /** URL of the main image (backend `mainImage`). */
   mainImageUrl?: string;
   /** Average rating 1–5; missing if the recipe has no ratings yet. */
-  averageRating?: number;
+  averageRating?: number | null;
   ratingCount: number;
   /** Publish date (ISO string). */
   createdAt: string;
