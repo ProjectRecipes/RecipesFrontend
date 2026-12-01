@@ -1,5 +1,8 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of } from 'rxjs';
+
+import { environment } from '../../../../environments/environment';
 
 import { LookupItem, RecipeSummary } from '../../../core/models/recipe.model';
 
@@ -154,9 +157,6 @@ const MOCK_USER_INGREDIENTS: Record<string, string[]> = {
 };
 
 // ---------------------------------------------------------------------------
-
-/** Popularity looks only at ratings from the last 30 days. */
-const POPULAR_PERIOD_DAYS = 30;
 /** A recipe is shown as cookable if at most this many ingredients are missing. */
 const MAX_MISSING_INGREDIENTS = 2;
 
@@ -190,43 +190,26 @@ function toSummary(recipe: MockRecipe): RecipeSummary {
 
 /**
  * Data source for the home page.
- * Returns mock data for now; once the backend is ready, the mock is replaced
- * with HTTP calls and the components stay the same.
+ * Popular and newest recipes come from the backend.
+ * Cookable recipes still use mock data until login (JWT) exists on the frontend.
  */
 @Injectable({ providedIn: 'root' })
 export class HomeService {
-  /** Username of the logged-in user, or `null` for a guest. */
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/recipes`;
+
   getCurrentUsername(): string | null {
     return MOCK_CURRENT_USERNAME;
   }
 
-  /**
-   * Popular recipes: highest average rating in the last month.
-   * Only ratings from the last 30 days are counted; recipes without
-   * ratings in that period are not shown.
-   */
+  /** Popular recipes: highest average rating in the last 30 days (calculated on the backend). */
   getPopularRecipes(): Observable<RecipeSummary[]> {
-    const since = Date.now() - POPULAR_PERIOD_DAYS * 24 * 60 * 60 * 1000;
-
-    const popular = MOCK_RECIPES.map((recipe) => {
-      const recent = recipe.ratings.filter((r) => new Date(r.date).getTime() >= since);
-      return { recipe, recentAverage: average(recent), recentCount: recent.length };
-    })
-      .filter((r) => r.recentAverage !== undefined)
-      .sort(
-        (a, b) => b.recentAverage! - a.recentAverage! || b.recentCount - a.recentCount,
-      )
-      .map((r) => toSummary(r.recipe));
-
-    return of(popular).pipe(delay(300));
+    return this.http.get<RecipeSummary[]>(`${this.apiUrl}/popular`);
   }
 
-  /** Newest recipes: sorted by publish date, newest first. */
+  /** Newest recipes: sorted by creation date, newest first. */
   getNewestRecipes(): Observable<RecipeSummary[]> {
-    const newest = [...MOCK_RECIPES]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map(toSummary);
-    return of(newest).pipe(delay(300));
+    return this.http.get<RecipeSummary[]>(`${this.apiUrl}/newest`);
   }
 
   /**

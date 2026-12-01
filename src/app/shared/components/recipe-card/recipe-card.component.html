@@ -17,7 +17,7 @@
     <div class="meta">
       <span class="meta-item">
         <mat-icon aria-hidden="true">star</mat-icon>
-        @if (recipe.averageRating !== undefined) {
+        @if (recipe.ratingCount > 0) {
           {{ recipe.averageRating | number: '1.1-1' }} ({{ recipe.ratingCount }})
         } @else {
           No ratings
