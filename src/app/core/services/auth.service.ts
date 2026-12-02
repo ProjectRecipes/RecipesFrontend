@@ -1,25 +1,43 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { LoginRequest, LoginResponse } from '../models/auth.model';
 
-const TOKEN_KEY = 'accessToken';
-const USERNAME_KEY = 'username';
-const ROLE_KEY = 'role';
-const EXPIRES_AT_KEY = 'expiresAt';
+const SESSION_KEY = 'session';
+
+interface Session {
+  token: string;
+  username: string;
+  role: LoginResponse['role'];
+  expiresAt: number;
+}
+
+function readSession(): Session | null {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as Session | null;
+    return session && Date.now() < session.expiresAt ? session : null;
+  } catch {
+    return null;
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-    private readonly usernameState = signal<string | null>(null);
-  readonly currentUsername = this.usernameState.asReadonly();
+
+  private readonly session = signal<Session | null>(readSession());
+  readonly currentUsername = computed(() => this.session()?.username ?? null);
 
   constructor() {
-    this.usernameState.set(this.getUsername());
+    window.addEventListener('storage', (event) => {
+      if (event.key === SESSION_KEY || event.key === null) {
+        this.session.set(readSession());
+      }
+    });
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {
@@ -34,51 +52,43 @@ export class AuthService {
   }
 
   handleSessionExpired(): void {
+    if (!this.session()) {
+      return; 
+    }
     this.clearSession();
     this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
   }
 
   getToken(): string | null {
-    if (this.isExpired()) {
-      this.clearSession();
-      return null;
-    }
-    return localStorage.getItem(TOKEN_KEY);
-  }
-
-  getUsername(): string | null {
-    return this.getToken() ? localStorage.getItem(USERNAME_KEY) : null;
-  }
-
-  getRole(): string | null {
-    return this.getToken() ? localStorage.getItem(ROLE_KEY) : null;
+    return untracked(this.session)?.token ?? null;
   }
 
   isLoggedIn(): boolean {
-    return this.getToken() !== null;
+    const session = this.session();
+    return session !== null && Date.now() < session.expiresAt;
+  }
+
+  getUsername(): string | null {
+    return this.isLoggedIn() ? this.currentUsername() : null;
   }
 
   isAdmin(): boolean {
-    return this.getRole() === 'ADMIN';
+    return this.isLoggedIn() && this.session()?.role === 'ADMIN';
   }
 
   private saveSession(response: LoginResponse): void {
-    localStorage.setItem(TOKEN_KEY, response.accessToken);
-    localStorage.setItem(USERNAME_KEY, response.username);
-    localStorage.setItem(ROLE_KEY, response.role);
-    localStorage.setItem(EXPIRES_AT_KEY, String(Date.now() + response.expiresIn));
-    this.usernameState.set(response.username);
+    const session: Session = {
+      token: response.accessToken,
+      username: response.username,
+      role: response.role,
+      expiresAt: Date.now() + response.expiresIn,
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    this.session.set(session);
   }
 
   private clearSession(): void {
-    [TOKEN_KEY, USERNAME_KEY, ROLE_KEY, EXPIRES_AT_KEY].forEach((key) =>
-      localStorage.removeItem(key),
-    );
-    this.usernameState.set(null);
-  }
-
-  private isExpired(): boolean {
-    const expiresAt = localStorage.getItem(EXPIRES_AT_KEY);
-    return expiresAt !== null && Date.now() > Number(expiresAt);
+    localStorage.removeItem(SESSION_KEY);
+    this.session.set(null);
   }
 }
