@@ -40,6 +40,7 @@ export class Login {
         this.router.navigateByUrl(returnUrl);
       },
       error: (error: HttpErrorResponse) => {
+        this.loading = false;
         if (error.status === 401) {
           this.errorMessage =
             'Wrong username/email or password, or the account is not activated yet.';
