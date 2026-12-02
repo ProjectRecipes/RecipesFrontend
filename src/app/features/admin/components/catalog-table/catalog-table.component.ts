@@ -1,10 +1,11 @@
-import { AfterViewInit, Component, DestroyRef, Input, OnInit, ViewChild, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AfterViewInit, Component, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { filter, switchMap } from 'rxjs';
+import { Observable, filter, switchMap } from 'rxjs';
 
 import { CatalogItem, CatalogType } from '../../models/catalog-item.model';
 import { CatalogService } from '../../services/catalog.service';
@@ -29,16 +30,14 @@ export class CatalogTable implements OnInit, AfterViewInit {
 
   private readonly catalogService = inject(CatalogService);
   private readonly dialog = inject(MatDialog);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly snackBar = inject(MatSnackBar);
 
-  readonly displayedColumns = ['name', 'description', 'actions'];
+  readonly displayedColumns = ['name', 'actions'];
   readonly dataSource = new MatTableDataSource<CatalogItem>([]);
+  loading = false;
 
   ngOnInit(): void {
-    this.catalogService
-      .getAll(this.type)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((items) => (this.dataSource.data = items));
+    this.load();
   }
 
   ngAfterViewInit(): void {
@@ -52,11 +51,15 @@ export class CatalogTable implements OnInit, AfterViewInit {
   }
 
   openAdd(): void {
-    this.openDialog().subscribe();
+    this.openDialog()
+      .pipe(switchMap((name) => this.catalogService.create(this.type, name)))
+      .subscribe(this.afterChange('Item added.'));
   }
 
   openEdit(item: CatalogItem): void {
-    this.openDialog(item).subscribe();
+    this.openDialog(item)
+      .pipe(switchMap((name) => this.catalogService.update(this.type, { ...item, name })))
+      .subscribe(this.afterChange('Item updated.'));
   }
 
   confirmDelete(item: CatalogItem): void {
@@ -73,12 +76,27 @@ export class CatalogTable implements OnInit, AfterViewInit {
         filter((confirmed) => confirmed === true),
         switchMap(() => this.catalogService.delete(this.type, item.id)),
       )
-      .subscribe();
+      .subscribe(this.afterChange('Item deleted.'));
   }
 
-  private openDialog(item?: CatalogItem) {
+  private load(): void {
+    this.loading = true;
+    this.catalogService.getAll(this.type).subscribe({
+      next: (items) => {
+        this.dataSource.data = items;
+        this.loading = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        this.showError(error);
+      },
+    });
+  }
+
+  /** Opens the add/edit dialog and emits the entered name when the user saves. */
+  private openDialog(item?: CatalogItem): Observable<string> {
     return this.dialog
-      .open<CatalogDialog, CatalogDialogData, CatalogItem>(CatalogDialog, {
+      .open<CatalogDialog, CatalogDialogData, string>(CatalogDialog, {
         data: {
           label: this.label,
           item,
@@ -86,11 +104,22 @@ export class CatalogTable implements OnInit, AfterViewInit {
         },
       })
       .afterClosed()
-      .pipe(
-        filter((result): result is CatalogItem => !!result),
-        switchMap((result) =>
-          item ? this.catalogService.update(this.type, result) : this.catalogService.create(this.type, result),
-        ),
-      );
+      .pipe(filter((name): name is string => !!name));
+  }
+
+  /** After a successful change: show a message and reload the table. */
+  private afterChange(message: string) {
+    return {
+      next: () => {
+        this.snackBar.open(message, 'OK', { duration: 3000 });
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => this.showError(error),
+    };
+  }
+
+  private showError(error: HttpErrorResponse): void {
+    const message = error.error?.message ?? 'Something went wrong. Please try again.';
+    this.snackBar.open(message, 'OK', { duration: 5000 });
   }
 }

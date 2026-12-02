@@ -41,10 +41,14 @@ export class Login {
       },
       error: (error: HttpErrorResponse) => {
         this.loading = false;
-        this.errorMessage =
-          error.status === 401
-            ? 'Wrong username/email or password, or the account is not activated yet.'
-            : 'Login failed. Please try again later.';
+        if (error.status === 401) {
+          this.errorMessage =
+            'Wrong username/email or password, or the account is not activated yet.';
+        } else if (error.status === 0) {
+          this.errorMessage = 'The server is not available. Please try again later.';
+        } else {
+          this.errorMessage = 'Login failed. Please try again later.';
+        }
       },
     });
   }

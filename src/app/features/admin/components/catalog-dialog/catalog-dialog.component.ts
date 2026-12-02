@@ -36,11 +36,10 @@ export class CatalogDialog {
       [
         Validators.required,
         Validators.minLength(2),
-        Validators.maxLength(50),
+        Validators.maxLength(100),
         uniqueName(this.data.existingNames.filter((n) => n !== this.data.item?.name)),
       ],
     ],
-    description: [this.data.item?.description ?? '', [Validators.maxLength(200)]],
   });
 
   save(): void {
@@ -48,11 +47,6 @@ export class CatalogDialog {
       this.form.markAllAsTouched();
       return;
     }
-    const value = this.form.getRawValue();
-    this.dialogRef.close({
-      ...this.data.item,
-      name: value.name.trim(),
-      description: value.description.trim() || undefined,
-    });
+    this.dialogRef.close(this.form.getRawValue().name.trim());
   }
 }

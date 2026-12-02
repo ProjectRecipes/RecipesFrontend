@@ -6,10 +6,17 @@
 
   <nav class="quick-links" aria-label="App features">
     @for (link of navLinks; track link.route) {
-      <a mat-stroked-button [routerLink]="link.route">
-        <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
-        {{ link.label }}
-      </a>
+      @if (link.available) {
+        <a mat-stroked-button [routerLink]="link.route">
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          {{ link.label }}
+        </a>
+      } @else {
+        <button mat-stroked-button disabled title="Coming soon">
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          {{ link.label }}
+        </button>
+      }
     }
   </nav>
 
