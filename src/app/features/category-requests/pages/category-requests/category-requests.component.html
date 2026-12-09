@@ -1,0 +1,95 @@
+<section class="requests-page">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Suggest a new ingredient category</mat-card-title>
+      <mat-card-subtitle>
+        Can't find a fitting category for an ingredient? Send a request to the administrator.
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" #formDirective="ngForm" (ngSubmit)="submit(formDirective)">
+        <mat-form-field appearance="outline">
+          <mat-label>Ingredient</mat-label>
+          <input matInput formControlName="itemName" placeholder="e.g. Tofu" />
+          @if (form.controls.itemName.hasError('required')) {
+            <mat-error>Ingredient is required.</mat-error>
+          } @else if (form.controls.itemName.hasError('minlength')) {
+            <mat-error>Ingredient must have at least 2 characters.</mat-error>
+          } @else if (form.controls.itemName.hasError('maxlength')) {
+            <mat-error>Ingredient can have at most 100 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Proposed category</mat-label>
+          <input matInput formControlName="proposedCategoryName" placeholder="e.g. Plant proteins" />
+          @if (form.controls.proposedCategoryName.hasError('required')) {
+            <mat-error>Category name is required.</mat-error>
+          } @else if (form.controls.proposedCategoryName.hasError('minlength')) {
+            <mat-error>Category name must have at least 2 characters.</mat-error>
+          } @else if (form.controls.proposedCategoryName.hasError('maxlength')) {
+            <mat-error>Category name can have at most 100 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Explanation (optional)</mat-label>
+          <textarea
+            matInput
+            formControlName="explanation"
+            rows="3"
+            [maxlength]="explanationMaxLength"
+            placeholder="Why is a new category needed?"
+          ></textarea>
+          <mat-hint align="end">
+            {{ form.controls.explanation.value.length }} / {{ explanationMaxLength }}
+          </mat-hint>
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-flat-button type="submit" [disabled]="sending()">
+            <mat-icon aria-hidden="true">send</mat-icon>
+            Send request
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <h2>My requests</h2>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @for (request of requests(); track request.id) {
+    <mat-card appearance="outlined" class="request">
+      <div class="request-header">
+        <div>
+          <strong>{{ request.proposedCategoryName }}</strong>
+          <span class="item">for {{ request.itemName }}</span>
+        </div>
+        <span class="status" [class]="'status ' + request.status.toLowerCase()">
+          {{ statusLabels[request.status] }}
+        </span>
+      </div>
+
+      @if (request.explanation) {
+        <p class="explanation">{{ request.explanation }}</p>
+      }
+      @if (request.status === 'ALTERNATIVE_SUGGESTED' && request.suggestedCategoryName) {
+        <p class="answer">
+          Suggested category: <strong>{{ request.suggestedCategoryName }}</strong>
+        </p>
+      }
+      @if (request.adminResponse) {
+        <p class="answer">Administrator: {{ request.adminResponse }}</p>
+      }
+      <span class="date">Sent {{ request.createdAt | date: 'd MMM y, HH:mm' }}</span>
+    </mat-card>
+  } @empty {
+    @if (!loading()) {
+      <p class="empty">You haven't sent any requests yet.</p>
+    }
+  }
+</section>

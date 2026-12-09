@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { adminGuard } from './core/guards/admin.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 const routes: Routes = [
   {
@@ -16,6 +17,14 @@ const routes: Routes = [
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
+  },
+  {
+    path: 'category-requests',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/category-requests/category-requests.module').then(
+        (m) => m.CategoryRequestsModule,
+      ),
   },
   {
     path: 'login',
