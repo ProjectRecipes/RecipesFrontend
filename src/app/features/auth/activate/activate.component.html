@@ -1,0 +1,22 @@
+<section class="auth-page">
+  <mat-card appearance="outlined">
+    <mat-card-content class="status">
+      @if (state$ | async; as state) {
+        @if (state.status === 'success') {
+          <mat-icon class="status-icon success" aria-hidden="true">check_circle</mat-icon>
+          <h1>Account activated</h1>
+          <p>{{ state.message }}</p>
+          <a mat-flat-button routerLink="/login">Log in</a>
+        } @else {
+          <mat-icon class="status-icon failed" aria-hidden="true">error</mat-icon>
+          <h1>{{ state.expired ? 'Link expired' : 'Activation failed' }}</h1>
+          <p role="alert">{{ state.message }}</p>
+          <a mat-stroked-button routerLink="/register">Back to registration</a>
+        }
+      } @else {
+        <mat-spinner diameter="40" />
+        <p>Activating your account…</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

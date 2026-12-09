@@ -9,3 +9,18 @@ export interface LoginResponse {
   username: string;
   role: 'USER' | 'ADMIN';
 }
+
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface AvailabilityResponse {
+  available: boolean;
+}
+
+export interface MessageResponse {
+  message: string;
+}

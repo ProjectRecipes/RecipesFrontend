@@ -18,7 +18,7 @@ const routes: Routes = [
     loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
   },
   {
-    path: 'login',
+    path: '',
     loadChildren: () => import('./features/auth/auth.module').then((m) => m.AuthModule),
   },
 ];
