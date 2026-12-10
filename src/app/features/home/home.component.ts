@@ -35,7 +35,7 @@ export class Home implements OnInit {
   recipes$!: Observable<RecipeSummary[] | CookableRecipe[]>;
 
   readonly navLinks: NavLink[] = [
-    { label: 'Search recipes', icon: 'search', route: '/search', available: false },
+    { label: 'Search recipes', icon: 'search', route: '/search', available: true },
     { label: 'My ingredients', icon: 'kitchen', route: '/ingredients', available: false },
     { label: 'Shopping lists', icon: 'shopping_cart', route: '/shopping-lists', available: false },
     { label: 'Recipe map', icon: 'public', route: '/map', available: false },
