@@ -1,0 +1,89 @@
+.requests-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+mat-card-header {
+  padding: 20px 24px 8px;
+}
+
+mat-card-content {
+  padding: 8px 24px 24px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+h2 {
+  margin: 16px 0 0;
+}
+
+.request {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.item,
+.date {
+  margin-left: 6px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.date {
+  margin-left: 0;
+  font-size: 0.85rem;
+}
+
+.explanation,
+.answer {
+  margin: 0;
+}
+
+.status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--mat-sys-surface-container-high);
+
+  &.accepted {
+    background: #dcf5e3;
+    color: #1b6b34;
+  }
+
+  &.rejected {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  &.alternative_suggested {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
