@@ -1,0 +1,117 @@
+<section class="auth-page">
+  <mat-card appearance="outlined">
+    @if (registeredEmail) {
+      <mat-card-content class="done">
+        <mat-icon class="done-icon" aria-hidden="true">mark_email_read</mat-icon>
+        <h1>Check your email</h1>
+        <p>
+          We sent an activation link to <strong>{{ registeredEmail }}</strong>. Open it to activate
+          your account. The link is valid for 24 hours.
+        </p>
+        <a mat-flat-button routerLink="/login">Go to login</a>
+      </mat-card-content>
+    } @else {
+      <mat-card-header>
+        <mat-card-title>Create an account</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <mat-form-field appearance="outline">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" autocomplete="username" />
+            @if (form.controls.username.pending) {
+              <mat-hint>Checking availability…</mat-hint>
+            }
+            @if (form.controls.username.hasError('required')) {
+              <mat-error>Enter a username.</mat-error>
+            } @else if (form.controls.username.hasError('minlength')) {
+              <mat-error>The username must have at least 3 characters.</mat-error>
+            } @else if (form.controls.username.hasError('maxlength')) {
+              <mat-error>The username can have at most 50 characters.</mat-error>
+            } @else if (form.controls.username.hasError('pattern')) {
+              <mat-error>Use only letters, digits, dots, underscores and hyphens.</mat-error>
+            } @else if (form.controls.username.hasError('taken')) {
+              <mat-error>This username is already taken.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.pending) {
+              <mat-hint>Checking availability…</mat-hint>
+            }
+            @if (form.controls.email.hasError('required')) {
+              <mat-error>Enter your email.</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+              <mat-error>Enter a valid email address.</mat-error>
+            } @else if (form.controls.email.hasError('maxlength')) {
+              <mat-error>The email can have at most 100 characters.</mat-error>
+            } @else if (form.controls.email.hasError('taken')) {
+              <mat-error>An account with this email already exists.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hidePassword = !hidePassword"
+              [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+            >
+              <mat-icon>{{ hidePassword ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            <mat-hint>At least 8 characters, with a letter and a digit.</mat-hint>
+            @if (form.controls.password.hasError('required')) {
+              <mat-error>Enter a password.</mat-error>
+            } @else if (form.controls.password.hasError('minlength')) {
+              <mat-error>The password must have at least 8 characters.</mat-error>
+            } @else if (form.controls.password.hasError('maxlength')) {
+              <mat-error>The password can have at most 64 characters.</mat-error>
+            } @else if (form.controls.password.hasError('pattern')) {
+              <mat-error>The password must contain a letter and a digit.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Repeat password</mat-label>
+            <input
+              matInput
+              [type]="hidePassword ? 'password' : 'text'"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+            />
+            @if (form.controls.confirmPassword.hasError('required')) {
+              <mat-error>Repeat your password.</mat-error>
+            } @else if (form.controls.confirmPassword.hasError('mismatch')) {
+              <mat-error>The passwords do not match.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (errorMessage) {
+            <p class="error" role="alert">{{ errorMessage }}</p>
+          }
+
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="form.invalid || form.pending || submitting"
+          >
+            {{ submitting ? 'Creating account…' : 'Create account' }}
+          </button>
+        </form>
+
+        <p class="switch">Already have an account? <a routerLink="/login">Log in</a></p>
+      </mat-card-content>
+    }
+  </mat-card>
+</section>

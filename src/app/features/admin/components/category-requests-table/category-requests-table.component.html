@@ -1,0 +1,80 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="status-filter">
+    <mat-label>Status</mat-label>
+    <mat-select [value]="statusFilter" (selectionChange)="onStatusChange($event.value)">
+      <mat-option [value]="null">All</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<div class="table-wrapper mat-elevation-z1">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="proposedCategoryName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Proposed category</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.proposedCategoryName }}
+        @if (r.explanation) {
+          <mat-icon class="info" [matTooltip]="r.explanation">info</mat-icon>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="itemName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Ingredient</th>
+      <td mat-cell *matCellDef="let r">{{ r.itemName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="proposerUsername">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+      <td mat-cell *matCellDef="let r">{{ r.proposerUsername }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Sent</th>
+      <td mat-cell *matCellDef="let r">{{ r.createdAt | date: 'd MMM y, HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let r">
+        <span [class]="'status ' + r.status.toLowerCase()">{{ statusLabel(r.status) }}</span>
+        @if (r.suggestedCategoryName && r.status === 'ALTERNATIVE_SUGGESTED') {
+          <span class="suggested">→ {{ r.suggestedCategoryName }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-cell">Actions</th>
+      <td mat-cell *matCellDef="let r" class="actions-cell">
+        @if (r.status === 'PENDING') {
+          <button mat-icon-button matTooltip="Accept" (click)="decide(r, 'accept')">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Suggest existing category" (click)="decide(r, 'alternative')">
+            <mat-icon>swap_horiz</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Reject" (click)="decide(r, 'reject')">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">No requests found.</td>
+    </tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="5" showFirstLastButtons></mat-paginator>
+</div>

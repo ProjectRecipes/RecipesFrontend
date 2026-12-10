@@ -14,15 +14,18 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 
 import { SharedModule } from '../../shared/shared.module';
 import { AdminRoutingModule } from './admin-routing.module';
 import { AdminCatalog } from './pages/admin-catalog/admin-catalog.component';
 import { CatalogTable } from './components/catalog-table/catalog-table.component';
 import { CatalogDialog } from './components/catalog-dialog/catalog-dialog.component';
+import { CategoryRequestsTable } from './components/category-requests-table/category-requests-table.component';
+import { RequestDecisionDialog } from './components/request-decision-dialog/request-decision-dialog.component';
 
 @NgModule({
-  declarations: [AdminCatalog, CatalogTable, CatalogDialog],
+  declarations: [AdminCatalog, CatalogTable, CatalogDialog, CategoryRequestsTable, RequestDecisionDialog],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -40,6 +43,7 @@ import { CatalogDialog } from './components/catalog-dialog/catalog-dialog.compon
     MatTooltipModule,
     MatSnackBarModule,
     MatProgressBarModule,
+    MatSelectModule,
   ],
 })
 export class AdminModule {}

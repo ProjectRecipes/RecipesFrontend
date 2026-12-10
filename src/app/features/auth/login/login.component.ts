@@ -42,8 +42,10 @@ export class Login {
       error: (error: HttpErrorResponse) => {
         this.loading = false;
         if (error.status === 401) {
+          this.errorMessage = 'Wrong username/email or password.';
+        } else if (error.status === 403) {
           this.errorMessage =
-            'Wrong username/email or password, or the account is not activated yet.';
+            'Your account is not activated yet. Check your email for the activation link.';
         } else if (error.status === 0) {
           this.errorMessage = 'The server is not available. Please try again later.';
         } else {
