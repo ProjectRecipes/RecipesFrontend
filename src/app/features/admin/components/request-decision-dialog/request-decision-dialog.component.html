@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="confirm()">
+  <mat-dialog-content class="dialog-content">
+    <p class="summary">
+      <strong>{{ data.request.proposedCategoryName }}</strong> for
+      <strong>{{ data.request.itemName }}</strong>, requested by {{ data.request.proposerUsername }}
+    </p>
+    @if (data.request.explanation) {
+      <p class="explanation">"{{ data.request.explanation }}"</p>
+    }
+    @if (data.type === 'accept') {
+      <p>A new ingredient category "{{ data.request.proposedCategoryName }}" will be created.</p>
+    }
+
+    @if (isAlternative) {
+      <mat-form-field appearance="outline">
+        <mat-label>Existing category</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (category of data.categories; track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.categoryId.hasError('required')) {
+          <mat-error>Choose a category.</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Message for the user (optional)</mat-label>
+      <textarea matInput formControlName="adminResponse" rows="3"></textarea>
+      @if (form.controls.adminResponse.hasError('maxlength')) {
+        <mat-error>Message can have at most 500 characters.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit">Confirm</button>
+  </mat-dialog-actions>
+</form>

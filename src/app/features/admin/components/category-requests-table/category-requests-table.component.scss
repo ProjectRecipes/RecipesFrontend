@@ -1,0 +1,68 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 8px;
+}
+
+.status-filter {
+  width: 240px;
+}
+
+.table-wrapper {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+}
+
+.info {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  opacity: 0.6;
+  cursor: help;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--mat-sys-surface-container-high);
+
+  &.accepted {
+    background: #dcf5e3;
+    color: #1b6b34;
+  }
+
+  &.rejected {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  &.alternative_suggested {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+}
+
+.suggested {
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+.actions-cell {
+  width: 150px;
+  text-align: right;
+}
+
+.no-data {
+  padding: 16px;
+  text-align: center;
+  opacity: 0.7;
+}
