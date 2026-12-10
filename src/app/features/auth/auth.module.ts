@@ -11,9 +11,21 @@ import { AuthRoutingModule } from './auth-routing.module';
 import { Login } from './login/login.component';
 import { Register } from './register/register.component';
 import { Activate } from './activate/activate.component';
+import { ChangePassword } from './change-password/change-password.component';
+import { ForgotPassword } from './forgot-password/forgot-password.component';
+import { ResetPassword } from './reset-password/reset-password.component';
+
+
 
 @NgModule({
-  declarations: [Login, Register, Activate],
+  declarations: [
+    Login,
+    Register,
+    Activate,
+    ChangePassword,
+    ForgotPassword,
+    ResetPassword,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,

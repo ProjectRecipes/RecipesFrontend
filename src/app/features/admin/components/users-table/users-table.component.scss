@@ -1,0 +1,50 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 8px;
+}
+
+.search {
+  width: 320px;
+  max-width: 100%;
+}
+
+.table-wrapper {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--mat-sys-surface-container-high);
+
+  &.admin {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.inactive {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.actions-cell {
+  width: 170px;
+  text-align: right;
+}
+
+.no-data {
+  padding: 16px;
+  text-align: center;
+  opacity: 0.7;
+}

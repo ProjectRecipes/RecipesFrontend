@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { ChangePasswordRequest, LoginRequest, LoginResponse } from '../models/auth.model';
 
 const SESSION_KEY = 'session';
 
@@ -43,6 +43,12 @@ export class AuthService {
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${environment.apiUrl}/auth/login`, request)
+      .pipe(tap((response) => this.saveSession(response)));
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${environment.apiUrl}/auth/change-password`, request)
       .pipe(tap((response) => this.saveSession(response)));
   }
 
