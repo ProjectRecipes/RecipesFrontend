@@ -15,7 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-
+import { UsersTable } from './components/users-table/users-table.component';
 import { SharedModule } from '../../shared/shared.module';
 import { AdminRoutingModule } from './admin-routing.module';
 import { AdminCatalog } from './pages/admin-catalog/admin-catalog.component';
@@ -25,7 +25,14 @@ import { CategoryRequestsTable } from './components/category-requests-table/cate
 import { RequestDecisionDialog } from './components/request-decision-dialog/request-decision-dialog.component';
 
 @NgModule({
-  declarations: [AdminCatalog, CatalogTable, CatalogDialog, CategoryRequestsTable, RequestDecisionDialog],
+  declarations: [
+    AdminCatalog,
+    CatalogTable,
+    CatalogDialog,
+    CategoryRequestsTable,
+    RequestDecisionDialog,
+    UsersTable,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,

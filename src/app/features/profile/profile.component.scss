@@ -226,3 +226,9 @@ mat-card-content {
     animation: none;
   }
 }
+
+.forgot {
+  align-self: flex-end;
+  margin-top: -4px;
+  font: var(--mat-sys-body-medium);
+}

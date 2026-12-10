@@ -1,0 +1,64 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search users</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput #search (input)="applyFilter(search.value)" />
+  </mat-form-field>
+</div>
+
+<div class="table-wrapper mat-elevation-z1">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="username">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Username</th>
+      <td mat-cell *matCellDef="let u">{{ u.username }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+      <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="enabled">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Account</th>
+      <td mat-cell *matCellDef="let u">
+        <span class="badge" [class.inactive]="!u.enabled">
+          {{ u.enabled ? 'Active' : 'Not activated' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="role">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+      <td mat-cell *matCellDef="let u">
+        <span class="badge" [class.admin]="u.role === 'ADMIN'">
+          {{ u.role === 'ADMIN' ? 'Administrator' : 'User' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-cell">Actions</th>
+      <td mat-cell *matCellDef="let u" class="actions-cell">
+        @if (u.role === 'USER' && u.enabled) {
+          <button mat-stroked-button type="button" (click)="grantAdmin(u)">
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            Make admin
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">No users found.</td>
+    </tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="10" showFirstLastButtons />
+</div>
