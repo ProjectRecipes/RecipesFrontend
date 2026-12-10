@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 
 import { Page } from '../../core/models/page.model';
 import { RecipeSummary } from '../../core/models/recipe.model';
+import { RecipeFilters, createFilterForm, toRecipeFilters } from './models/recipe-filters.model';
 import { SearchService } from './services/search.service';
 
-/** Search page: search field, recipe cards and paginator. */
+/** Search page: search field, filter panel, recipe cards and paginator. */
 @Component({
   selector: 'app-search',
   templateUrl: './search.component.html',
@@ -19,11 +20,13 @@ export class Search implements OnInit {
 
   readonly searchForm = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
+    filters: createFilterForm(),
   });
   readonly pageSize = 12;
 
-  /** The text of the last search; paging keeps it even if the field was changed. */
+  /** The last applied search; paging keeps it even if the form was changed. */
   private searchedName = '';
+  private appliedFilters: RecipeFilters = toRecipeFilters(this.searchForm.controls.filters);
   pageIndex = 0;
   results$!: Observable<Page<RecipeSummary>>;
 
@@ -33,8 +36,15 @@ export class Search implements OnInit {
 
   onSearch(): void {
     this.searchedName = this.searchForm.controls.name.value;
+    this.appliedFilters = toRecipeFilters(this.searchForm.controls.filters);
     this.pageIndex = 0;
     this.loadResults();
+  }
+
+  /** Resets every filter (keeps the search text) and shows the results again. */
+  onClearFilters(): void {
+    this.searchForm.controls.filters.reset();
+    this.onSearch();
   }
 
   onPageChange(event: PageEvent): void {
@@ -45,6 +55,7 @@ export class Search implements OnInit {
   private loadResults(): void {
     this.results$ = this.searchService.searchRecipes({
       name: this.searchedName,
+      filters: this.appliedFilters,
       page: this.pageIndex,
       size: this.pageSize,
     });

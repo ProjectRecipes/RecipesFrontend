@@ -1,0 +1,88 @@
+<mat-expansion-panel class="filter-panel">
+  <mat-expansion-panel-header>
+    <mat-panel-title>
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      Filters
+    </mat-panel-title>
+  </mat-expansion-panel-header>
+
+  <div class="fields" [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Dish type</mat-label>
+      <mat-select formControlName="dishTypeIds" multiple>
+        @for (item of dishTypes$ | async; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Meal type</mat-label>
+      <mat-select formControlName="mealTypeIds" multiple>
+        @for (item of mealTypes$ | async; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Diet type</mat-label>
+      <mat-select formControlName="dietTypeIds" multiple>
+        @for (item of dietTypes$ | async; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Preparation type</mat-label>
+      <mat-select formControlName="preparationTypes" multiple>
+        @for (type of preparationTypes; track type.value) {
+          <mat-option [value]="type.value">{{ type.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Without allergens</mat-label>
+      <mat-select formControlName="excludedAllergenIds" multiple>
+        @for (item of allergens$ | async; track item.id) {
+          <mat-option [value]="item.id">{{ item.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <fieldset class="time-range">
+      <legend>Preparation time</legend>
+      <div class="time-row">
+        <mat-form-field appearance="outline" class="time-value">
+          <mat-label>From</mat-label>
+          <input matInput type="number" min="0" formControlName="minTime" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="time-unit">
+          <mat-select formControlName="minUnit" aria-label="Unit for minimum time">
+            <mat-option value="minutes">minutes</mat-option>
+            <mat-option value="hours">hours</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="time-row">
+        <mat-form-field appearance="outline" class="time-value">
+          <mat-label>To</mat-label>
+          <input matInput type="number" min="0" formControlName="maxTime" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="time-unit">
+          <mat-select formControlName="maxUnit" aria-label="Unit for maximum time">
+            <mat-option value="minutes">minutes</mat-option>
+            <mat-option value="hours">hours</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <button mat-button type="button" (click)="clearFilters.emit()">Clear filters</button>
+    <button mat-flat-button type="submit">Apply filters</button>
+  </div>
+</mat-expansion-panel>

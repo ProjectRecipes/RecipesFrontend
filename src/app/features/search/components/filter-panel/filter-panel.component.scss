@@ -1,0 +1,47 @@
+.filter-panel {
+  margin-bottom: 20px;
+}
+
+mat-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+
+.time-range {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: 8px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.time-row {
+  display: inline-flex;
+  gap: 8px;
+  margin-right: 16px;
+}
+
+.time-value {
+  width: 110px;
+}
+
+.time-unit {
+  width: 130px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
