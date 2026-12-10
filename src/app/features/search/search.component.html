@@ -8,6 +8,11 @@
       <mat-icon matPrefix aria-hidden="true">search</mat-icon>
     </mat-form-field>
     <button mat-flat-button type="submit">Search</button>
+    <app-filter-panel
+      class="filters"
+      [form]="searchForm.controls.filters"
+      (clearFilters)="onClearFilters()"
+    />
   </form>
 
   @if (results$ | async; as results) {

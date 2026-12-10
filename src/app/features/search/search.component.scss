@@ -21,6 +21,10 @@
   flex: 1 1 280px;
 }
 
+.filters {
+  flex-basis: 100%;
+}
+
 .count,
 .empty {
   color: var(--mat-sys-on-surface-variant);
