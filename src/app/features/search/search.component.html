@@ -1,0 +1,37 @@
+<section class="search">
+  <h1>Search recipes</h1>
+
+  <form class="search-bar" [formGroup]="searchForm" (ngSubmit)="onSearch()">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Recipe name</mat-label>
+      <input matInput formControlName="name" placeholder="e.g. pancakes" />
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    </mat-form-field>
+    <button mat-flat-button type="submit">Search</button>
+  </form>
+
+  @if (results$ | async; as results) {
+    @if (results.content.length > 0) {
+      <p class="count">{{ results.totalElements }} recipes found</p>
+      <div class="grid">
+        @for (recipe of results.content; track recipe.id) {
+          <app-recipe-card [recipe]="recipe" />
+        }
+      </div>
+      <mat-paginator
+        [length]="results.totalElements"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [hidePageSize]="true"
+        (page)="onPageChange($event)"
+        aria-label="Search results pages"
+      />
+    } @else {
+      <p class="empty">No recipes found.</p>
+    }
+  } @else {
+    <div class="loading">
+      <mat-spinner diameter="40" />
+    </div>
+  }
+</section>
