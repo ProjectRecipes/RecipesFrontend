@@ -2,7 +2,7 @@
   <h1>Administration</h1>
   <p class="subtitle">Manage recipe types, ingredient categories, allergens and category requests.</p>
 
-  <mat-tab-group animationDuration="0ms">
+  <mat-tab-group animationDuration="0ms" [selectedIndex]="selectedTab">
     @for (catalog of catalogs; track catalog.type) {
       <mat-tab [label]="catalog.label">
         <ng-template matTabContent>

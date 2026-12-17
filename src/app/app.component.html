@@ -11,6 +11,24 @@
   }
 
   @if (auth.isLoggedIn()) {
+    <a
+      mat-icon-button
+      routerLink="/notifications"
+      routerLinkActive="active"
+      matTooltip="Notifications"
+      aria-label="Notifications"
+    >
+      <mat-icon
+        [matBadge]="notifications.unreadCount()"
+        [matBadgeHidden]="notifications.unreadCount() === 0"
+        matBadgeSize="small"
+        matBadgeColor="warn"
+        aria-hidden="false"
+      >
+        notifications
+      </mat-icon>
+    </a>
+
     <button
       mat-icon-button
       class="avatar-button"

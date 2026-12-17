@@ -36,6 +36,12 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/notifications/notifications.module').then((m) => m.NotificationsModule),
+  },
+  {
     path: '',
     loadChildren: () => import('./features/auth/auth.module').then((m) => m.AuthModule),
   },

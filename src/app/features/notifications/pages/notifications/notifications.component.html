@@ -1,0 +1,59 @@
+<section class="notifications-page">
+  <header class="page-header">
+    <div>
+      <h1>Notifications</h1>
+      <p class="subtitle">
+        @if (unreadCount() > 0) {
+          You have {{ unreadCount() }} unread {{ unreadCount() === 1 ? 'notification' : 'notifications' }}.
+        } @else {
+          You're all caught up.
+        }
+      </p>
+    </div>
+    <button mat-stroked-button type="button" (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="list">
+    @for (notification of notifications(); track notification.id) {
+      <mat-card
+        appearance="outlined"
+        class="notification"
+        [class.unread]="!notification.read"
+        [class.clickable]="hasLink(notification)"
+        (click)="open(notification)"
+      >
+        <mat-icon class="type-icon" aria-hidden="true">{{ iconFor(notification) }}</mat-icon>
+
+        <div class="content">
+          <p class="message">{{ notification.message }}</p>
+          <span class="date">{{ notification.createdAt | date: 'd MMM y, HH:mm' }}</span>
+        </div>
+
+        @if (!notification.read) {
+          <span class="dot" aria-label="Unread"></span>
+        }
+
+        <button
+          mat-icon-button
+          type="button"
+          [matTooltip]="notification.read ? 'Mark as unread' : 'Mark as read'"
+          [attr.aria-label]="notification.read ? 'Mark as unread' : 'Mark as read'"
+          (click)="toggleRead(notification, $event)"
+        >
+          <mat-icon>{{ notification.read ? 'mark_email_unread' : 'mark_email_read' }}</mat-icon>
+        </button>
+      </mat-card>
+    } @empty {
+      @if (!loading()) {
+        <p class="empty">You don't have any notifications yet.</p>
+      }
+    }
+  </div>
+</section>
