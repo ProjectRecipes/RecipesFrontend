@@ -1,0 +1,21 @@
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(420px, 80vw);
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.category {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+}

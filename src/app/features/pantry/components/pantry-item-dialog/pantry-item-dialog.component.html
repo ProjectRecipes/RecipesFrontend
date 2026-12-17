@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit ingredient' : 'Add ingredient' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    <mat-form-field appearance="outline">
+      <mat-label>Ingredient</mat-label>
+      <input
+        matInput
+        formControlName="ingredient"
+        [matAutocomplete]="auto"
+        placeholder="Start typing, e.g. milk"
+        cdkFocusInitial
+      />
+      <mat-autocomplete
+        #auto="matAutocomplete"
+        [displayWith]="displayIngredient"
+        (optionSelected)="onIngredientSelected($event)"
+      >
+        @for (option of options$ | async; track option.id) {
+          <mat-option [value]="option">
+            {{ option.name }}
+            <span class="category">{{ option.category }}</span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+      @if (form.controls.ingredient.hasError('required')) {
+        <mat-error>Choose an ingredient.</mat-error>
+      } @else if (form.controls.ingredient.hasError('notSelected')) {
+        <mat-error>Choose an ingredient from the list.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Brand (optional)</mat-label>
+      <input matInput formControlName="brand" />
+      @if (form.controls.brand.hasError('maxlength')) {
+        <mat-error>Brand can have at most 100 characters.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Quantity (optional)</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="quantity" />
+        @if (form.controls.quantity.hasError('min')) {
+          <mat-error>Quantity must be greater than 0.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unit</mat-label>
+        <mat-select formControlName="unit">
+          @for (m of measurements; track m.value) {
+            <mat-option [value]="m.value">{{ m.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Expiry date (optional)</mat-label>
+      <input matInput type="date" formControlName="expiryDate" />
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit">Save</button>
+  </mat-dialog-actions>
+</form>

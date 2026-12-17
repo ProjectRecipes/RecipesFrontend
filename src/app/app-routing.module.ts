@@ -23,6 +23,11 @@ const routes: Routes = [
     loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
   },
   {
+    path: 'ingredients',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/pantry/pantry.module').then((m) => m.PantryModule),
+  },
+  {
     path: 'category-requests',
     canActivate: [authGuard],
     loadChildren: () =>

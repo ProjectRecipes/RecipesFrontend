@@ -36,7 +36,7 @@ export class Home implements OnInit {
 
   readonly navLinks: NavLink[] = [
     { label: 'Search recipes', icon: 'search', route: '/search', available: true },
-    { label: 'My ingredients', icon: 'kitchen', route: '/ingredients', available: false },
+    { label: 'My ingredients', icon: 'kitchen', route: '/ingredients', available: true },
     { label: 'Shopping lists', icon: 'shopping_cart', route: '/shopping-lists', available: false },
     { label: 'Recipe map', icon: 'public', route: '/map', available: false },
     { label: 'Profile', icon: 'person', route: '/profile', available: true },

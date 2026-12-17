@@ -1,0 +1,44 @@
+<section class="my-ingredients">
+  <header class="page-header">
+    <h1>My ingredients</h1>
+    <button mat-flat-button type="button" (click)="openAdd()">
+      <mat-icon>add</mat-icon>
+      Add ingredient
+    </button>
+  </header>
+
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (items.length === 0) {
+    <p class="empty">You have no ingredients yet. Add the ones you have at home.</p>
+  } @else {
+    <div class="list">
+      @for (item of items; track item.id) {
+        <mat-card class="item" appearance="outlined">
+          <div class="info">
+            <span class="name">{{ item.ingredient.name }}</span>
+            @if (item.brand) {
+              <span class="brand">{{ item.brand }}</span>
+            }
+            <span class="details">
+              @if (item.quantity !== null) {
+                {{ item.quantity }} {{ unitLabel(item.unit) }}
+              }
+              @if (item.expiryDate) {
+                · expires {{ item.expiryDate | date: 'dd.MM.yyyy.' }}
+              }
+            </span>
+          </div>
+          <div class="actions">
+            <button mat-icon-button type="button" (click)="openEdit(item)" aria-label="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button type="button" (click)="confirmDelete(item)" aria-label="Remove">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>
