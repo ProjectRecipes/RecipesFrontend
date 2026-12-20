@@ -14,6 +14,10 @@ const routes: Routes = [
     loadChildren: () => import('./features/search/search.module').then((m) => m.SearchModule),
   },
   {
+    path: 'recipes',
+    loadChildren: () => import('./features/recipes/recipes.module').then((m) => m.RecipesModule),
+  },
+  {
     path: 'profile',
     loadChildren: () => import('./features/profile/profile.module').then((m) => m.ProfileModule),
   },
