@@ -6,6 +6,18 @@
       <mat-icon class="placeholder" aria-hidden="true">restaurant</mat-icon>
     }
     <span class="meal-type">{{ recipe.mealType.name }}</span>
+    @if (canReport) {
+      <button
+        mat-icon-button
+        type="button"
+        class="report-button"
+        matTooltip="Report recipe"
+        aria-label="Report recipe"
+        (click)="openReport($event)"
+      >
+        <mat-icon>flag</mat-icon>
+      </button>
+    }
   </div>
 
   <mat-card-header>

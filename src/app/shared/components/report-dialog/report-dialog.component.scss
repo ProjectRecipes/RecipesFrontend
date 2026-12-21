@@ -1,0 +1,10 @@
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  min-width: min(420px, 80vw);
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}

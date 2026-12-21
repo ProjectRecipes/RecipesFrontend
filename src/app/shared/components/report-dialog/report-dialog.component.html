@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>Report "{{ data.targetTitle }}"</h2>
+
+<form [formGroup]="form" (ngSubmit)="send()">
+  <mat-dialog-content class="dialog-content">
+    <p class="hint">Tell the administrator what is inappropriate about this content.</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Reason</mat-label>
+      <textarea
+        matInput
+        formControlName="reason"
+        rows="4"
+        [maxlength]="reasonMaxLength"
+        cdkFocusInitial
+      ></textarea>
+      <mat-hint align="end">{{ reason.value.length }} / {{ reasonMaxLength }}</mat-hint>
+      @if (reason.hasError('required')) {
+        <mat-error>Reason is required.</mat-error>
+      } @else if (reason.hasError('minlength')) {
+        <mat-error>Reason must have at least 5 characters.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="sending()">Send report</button>
+  </mat-dialog-actions>
+</form>

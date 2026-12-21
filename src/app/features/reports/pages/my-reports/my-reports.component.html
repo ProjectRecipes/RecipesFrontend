@@ -1,0 +1,40 @@
+<section class="reports-page">
+  <h1>My reports</h1>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @for (report of reports(); track report.id) {
+    <mat-card appearance="outlined" class="report">
+      <div class="report-header">
+        <div>
+          <strong>{{ report.targetTitle ?? targetLabels[report.targetType] }}</strong>
+          <span class="type">{{ targetLabels[report.targetType] }}</span>
+        </div>
+        <span [class]="'status ' + report.status.toLowerCase()">
+          {{ statusLabels[report.status] }}
+        </span>
+      </div>
+
+      <p class="reason">{{ report.reason }}</p>
+      @if (report.rejectionReason) {
+        <p class="answer">Administrator: {{ report.rejectionReason }}</p>
+      }
+
+      <div class="report-footer">
+        <span class="date">Sent {{ report.createdAt | date: 'd MMM y, HH:mm' }}</span>
+        @if (report.status === 'NEW') {
+          <button mat-button type="button" (click)="confirmWithdraw(report)">
+            <mat-icon>undo</mat-icon>
+            Withdraw
+          </button>
+        }
+      </div>
+    </mat-card>
+  } @empty {
+    @if (!loading()) {
+      <p class="empty">You haven't reported anything. Use the flag on a recipe to report it.</p>
+    }
+  }
+</section>
