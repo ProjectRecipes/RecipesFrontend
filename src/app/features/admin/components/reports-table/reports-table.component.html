@@ -1,0 +1,66 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="status-filter">
+    <mat-label>Show</mat-label>
+    <mat-select [value]="view" (selectionChange)="onViewChange($event.value)">
+      <mat-option value="active">Active</mat-option>
+      <mat-option value="processed">Processed</mat-option>
+      <mat-option value="all">All</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<div class="table-wrapper mat-elevation-z1">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="content">
+      <th mat-header-cell *matHeaderCellDef>Content</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.targetTitle ?? (r.status === 'ACCEPTED' ? 'Removed' : '') }}
+        <span class="type">{{ targetLabel(r.targetType) }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="reason">
+      <th mat-header-cell *matHeaderCellDef>Reason</th>
+      <td mat-cell *matCellDef="let r" class="reason-cell">{{ r.reason }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="reporterUsername">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+      <td mat-cell *matCellDef="let r">{{ r.reporterUsername }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Sent</th>
+      <td mat-cell *matCellDef="let r">{{ r.createdAt | date: 'd MMM y, HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let r">
+        <span [class]="'status ' + r.status.toLowerCase()">{{ statusLabel(r.status) }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-cell">Actions</th>
+      <td mat-cell *matCellDef="let r" class="actions-cell">
+        <button mat-icon-button [matTooltip]="r.status === 'NEW' ? 'Review' : 'View'" (click)="open(r)">
+          <mat-icon>{{ r.status === 'NEW' ? 'gavel' : 'visibility' }}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">No reports found.</td>
+    </tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="5" showFirstLastButtons></mat-paginator>
+</div>

@@ -15,6 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { UsersTable } from './components/users-table/users-table.component';
 import { SharedModule } from '../../shared/shared.module';
 import { AdminRoutingModule } from './admin-routing.module';
@@ -23,6 +24,8 @@ import { CatalogTable } from './components/catalog-table/catalog-table.component
 import { CatalogDialog } from './components/catalog-dialog/catalog-dialog.component';
 import { CategoryRequestsTable } from './components/category-requests-table/category-requests-table.component';
 import { RequestDecisionDialog } from './components/request-decision-dialog/request-decision-dialog.component';
+import { ReportsTable } from './components/reports-table/reports-table.component';
+import { ReportReviewDialog } from './components/report-review-dialog/report-review-dialog.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +34,8 @@ import { RequestDecisionDialog } from './components/request-decision-dialog/requ
     CatalogDialog,
     CategoryRequestsTable,
     RequestDecisionDialog,
+    ReportsTable,
+    ReportReviewDialog,
     UsersTable,
   ],
   imports: [
@@ -51,6 +56,7 @@ import { RequestDecisionDialog } from './components/request-decision-dialog/requ
     MatSnackBarModule,
     MatProgressBarModule,
     MatSelectModule,
+    MatCheckboxModule,
   ],
 })
 export class AdminModule {}

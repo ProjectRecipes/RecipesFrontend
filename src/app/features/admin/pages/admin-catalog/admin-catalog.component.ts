@@ -11,7 +11,20 @@ import { CATALOGS } from '../../models/catalog-item.model';
 export class AdminCatalog {
   readonly catalogs = CATALOGS;
 
-  /** Opens the Category requests tab directly when the URL is /admin?tab=requests (e.g. from a notification). */
-  readonly selectedTab =
-    inject(ActivatedRoute).snapshot.queryParamMap.get('tab') === 'requests' ? CATALOGS.length : 0;
+  /**
+   * Opens a tab directly from the URL (e.g. from a notification):
+   * /admin?tab=requests – Category requests, /admin?tab=reports – Reports.
+   */
+  readonly selectedTab = this.tabIndex(inject(ActivatedRoute).snapshot.queryParamMap.get('tab'));
+
+  private tabIndex(tab: string | null): number {
+    switch (tab) {
+      case 'requests':
+        return CATALOGS.length;
+      case 'reports':
+        return CATALOGS.length + 1;
+      default:
+        return 0;
+    }
+  }
 }

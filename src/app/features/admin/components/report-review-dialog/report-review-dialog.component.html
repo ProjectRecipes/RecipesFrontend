@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>Report – {{ targetLabels[data.report.targetType] }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <section class="content-preview">
+    <h3>Reported content</h3>
+    @if (data.content.available) {
+      @if (data.content.imageUrl) {
+        <img class="preview-image" [src]="data.content.imageUrl" alt="Reported image" />
+      }
+      @if (data.content.title) {
+        <p class="title">
+          {{ data.report.targetType === 'COMMENT' ? 'On recipe' : '' }} <strong>{{ data.content.title }}</strong>
+        </p>
+      }
+      @if (data.content.text) {
+        <p class="text">"{{ data.content.text }}"</p>
+      }
+      @if (data.content.authorUsername) {
+        <p class="muted">Author: {{ data.content.authorUsername }}</p>
+      }
+    } @else {
+      <p class="muted">The content was removed.</p>
+    }
+  </section>
+
+  <section>
+    <h3>Report</h3>
+    <p class="reason">"{{ data.report.reason }}"</p>
+    <p class="muted">
+      Sent by {{ data.report.reporterUsername }}, {{ data.report.createdAt | date: 'd MMM y, HH:mm' }} ·
+      {{ statusLabels[data.report.status] }}
+    </p>
+    @if (data.report.rejectionReason) {
+      <p>Reason for rejection: {{ data.report.rejectionReason }}</p>
+    }
+  </section>
+
+  @if (canDecide) {
+    <form [formGroup]="form" class="decision" (ngSubmit)="accept()">
+      @if (data.content.available) {
+        <mat-checkbox formControlName="removeContent">
+          Remove the reported {{ targetLabels[data.report.targetType].toLowerCase() }} (cannot be undone)
+        </mat-checkbox>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Reason for rejection (required to reject)</mat-label>
+        <textarea matInput formControlName="rejectionReason" rows="3"></textarea>
+        @if (form.controls.rejectionReason.hasError('required')) {
+          <mat-error>Write why the report is rejected.</mat-error>
+        } @else if (form.controls.rejectionReason.hasError('maxlength')) {
+          <mat-error>Reason can have at most 500 characters.</mat-error>
+        }
+      </mat-form-field>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (canDecide) {
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-stroked-button type="button" (click)="reject()">Reject</button>
+    <button mat-flat-button type="button" (click)="accept()">Accept</button>
+  } @else {
+    <button mat-button type="button" mat-dialog-close>Close</button>
+  }
+</mat-dialog-actions>

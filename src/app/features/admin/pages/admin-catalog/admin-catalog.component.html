@@ -1,6 +1,6 @@
 <section class="page">
   <h1>Administration</h1>
-  <p class="subtitle">Manage recipe types, ingredient categories, allergens and category requests.</p>
+  <p class="subtitle">Manage recipe types, ingredient categories, allergens, category requests and reports.</p>
 
   <mat-tab-group animationDuration="0ms" [selectedIndex]="selectedTab">
     @for (catalog of catalogs; track catalog.type) {
@@ -14,6 +14,11 @@
     <mat-tab label="Category requests">
       <ng-template matTabContent>
         <app-category-requests-table />
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Reports">
+      <ng-template matTabContent>
+        <app-reports-table />
       </ng-template>
     </mat-tab>
         <mat-tab label="Users">
