@@ -7,24 +7,29 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import { EditProfile } from './edit-profile/edit-profile.component'; // ⬅ novo
+import { SharedModule } from '../../shared/shared.module';
+import { EditProfile } from './edit-profile/edit-profile.component';
 import { ProfileRoutingModule } from './profile-routing.module';
 import { Profile } from './profile.component';
+import { UserRecipes } from './user-recipes/user-recipes.component';
 
 @NgModule({
-  declarations: [Profile, EditProfile],
+  declarations: [Profile, EditProfile, UserRecipes],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     ProfileRoutingModule,
+    SharedModule,
     MatAutocompleteModule,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatPaginatorModule,
     MatProgressSpinnerModule,
   ],
 })

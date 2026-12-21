@@ -77,6 +77,7 @@
           }
         </mat-card-content>
       </mat-card>
+      <app-user-recipes [username]="state.profile.username" [isOwn]="state.isOwn" />
     } @else if (state.status === 'not-found') {
       <div class="message">
         <mat-icon aria-hidden="true">person_off</mat-icon>
@@ -106,7 +107,7 @@
   }
 
   @if (zoomedImageUrl) {
-     <div
+    <div
       class="lightbox"
       role="dialog"
       aria-modal="true"

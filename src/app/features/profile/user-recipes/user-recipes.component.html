@@ -1,0 +1,51 @@
+<section class="user-recipes">
+  <div class="section-header">
+    <h2>{{ isOwn ? 'My recipes' : 'Recipes' }}</h2>
+    @if (isOwn) {
+      <a mat-flat-button routerLink="/recipes/new">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Add recipe
+      </a>
+    }
+  </div>
+
+  @if (state$ | async; as state) {
+    @if (state.status === 'error') {
+      <div class="message" role="alert">
+        <p>The recipes could not be loaded.</p>
+        <button mat-stroked-button type="button" (click)="load()">Try again</button>
+      </div>
+    } @else if (state.page.totalElements === 0) {
+      <div class="message">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <p>
+          {{
+            isOwn
+              ? "You haven't published any recipes yet."
+              : username + " hasn't published any recipes yet."
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="grid">
+        @for (recipe of state.page.content; track recipe.id) {
+          <app-recipe-card [recipe]="recipe" />
+        }
+      </div>
+      @if (state.page.totalPages > 1) {
+        <mat-paginator
+          [length]="state.page.totalElements"
+          [pageSize]="pageSize"
+          [pageIndex]="pageIndex"
+          [hidePageSize]="true"
+          (page)="onPageChange($event)"
+          aria-label="Recipe pages"
+        />
+      }
+    }
+  } @else {
+    <div class="loading">
+      <mat-spinner diameter="40" />
+    </div>
+  }
+</section>

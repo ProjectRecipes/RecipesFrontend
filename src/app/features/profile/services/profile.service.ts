@@ -1,4 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Page } from '../../../core/models/page.model';
+import { RecipeSummary } from '../../../core/models/recipe.model';
 import { Observable } from 'rxjs';
 import { Injectable, inject } from '@angular/core';
 
@@ -18,6 +20,14 @@ export class ProfileService {
 
   getProfile(username: string): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.usersUrl}/${encodeURIComponent(username)}`);
+  }
+
+  getUserRecipes(username: string, page: number, size: number): Observable<Page<RecipeSummary>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Page<RecipeSummary>>(
+      `${this.usersUrl}/${encodeURIComponent(username)}/recipes`,
+      { params },
+    );
   }
 
   updateMyProfile(request: UpdateProfileRequest): Observable<UserProfile> {
