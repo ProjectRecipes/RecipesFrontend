@@ -40,6 +40,11 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'reports',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/reports/reports.module').then((m) => m.ReportsModule),
+  },
+  {
     path: 'notifications',
     canActivate: [authGuard],
     loadChildren: () =>

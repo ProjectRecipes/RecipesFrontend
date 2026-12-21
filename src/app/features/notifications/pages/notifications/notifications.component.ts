@@ -97,6 +97,8 @@ export class Notifications implements OnInit {
           : { path: '/category-requests' };
       case 'PANTRY_ITEM':
         return { path: '/ingredients' };
+      case 'REPORT':
+        return this.authService.isAdmin() ? null : { path: '/reports' };
       default:
         return null;
     }

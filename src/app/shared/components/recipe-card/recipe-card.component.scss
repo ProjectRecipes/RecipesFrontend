@@ -29,6 +29,13 @@
     color: var(--mat-sys-on-surface-variant);
   }
 
+  .report-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  }
+
   .meal-type {
     position: absolute;
     top: 8px;
