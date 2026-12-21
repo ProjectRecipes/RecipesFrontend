@@ -1,0 +1,226 @@
+<section class="create-recipe">
+  <h1>New recipe</h1>
+
+  @if (lookups$ | async; as lookups) {
+    <mat-stepper linear #stepper class="stepper">
+      <!-- Step 1: basic info -->
+      <mat-step [stepControl]="basicInfo" label="Basic info">
+        <form [formGroup]="basicInfo" class="step-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Recipe name</mat-label>
+            <input matInput formControlName="title" maxlength="150" />
+            @if (basicInfo.controls.title.hasError('required')) {
+              <mat-error>Enter the name of the recipe.</mat-error>
+            } @else if (basicInfo.controls.title.hasError('maxlength')) {
+              <mat-error>The name can have at most 150 characters.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Meal type</mat-label>
+              <mat-select formControlName="mealTypeId">
+                @for (type of lookups.mealTypes; track type.id) {
+                  <mat-option [value]="type.id">{{ type.name }}</mat-option>
+                }
+              </mat-select>
+              @if (basicInfo.controls.mealTypeId.hasError('required')) {
+                <mat-error>Choose a meal type.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Dish type</mat-label>
+              <mat-select formControlName="dishTypeId">
+                @for (type of lookups.dishTypes; track type.id) {
+                  <mat-option [value]="type.id">{{ type.name }}</mat-option>
+                }
+              </mat-select>
+              @if (basicInfo.controls.dishTypeId.hasError('required')) {
+                <mat-error>Choose a dish type.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Diet type (optional)</mat-label>
+            <mat-select formControlName="dietTypeIds" multiple>
+              @for (type of lookups.dietTypes; track type.id) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>You can choose more than one.</mat-hint>
+          </mat-form-field>
+
+          <div class="row">
+            <mat-form-field appearance="outline">
+              <mat-label>Servings</mat-label>
+              <input matInput type="number" min="1" max="100" formControlName="servings" />
+              @if (basicInfo.controls.servings.hasError('required')) {
+                <mat-error>Enter the number of servings.</mat-error>
+              } @else if (
+                basicInfo.controls.servings.hasError('min') ||
+                basicInfo.controls.servings.hasError('max')
+              ) {
+                <mat-error>Servings must be between 1 and 100.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Total preparation time</mat-label>
+              <input matInput type="number" min="1" formControlName="prepTimeMinutes" />
+              <span matTextSuffix>min</span>
+              @if (basicInfo.controls.prepTimeMinutes.hasError('required')) {
+                <mat-error>Enter the preparation time.</mat-error>
+              } @else if (basicInfo.controls.prepTimeMinutes.hasError('min')) {
+                <mat-error>The time must be at least 1 minute.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Story (optional)</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              formControlName="story"
+              placeholder="Where does the recipe come from?"
+            ></textarea>
+            @if (basicInfo.controls.story.hasError('maxlength')) {
+              <mat-error>The story can have at most 5000 characters.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="actions">
+            <a mat-button routerLink="/">Cancel</a>
+            <button mat-flat-button type="button" matStepperNext>Next</button>
+          </div>
+        </form>
+      </mat-step>
+
+      <mat-step [stepControl]="ingredients" label="Ingredients">
+        <div class="step-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Add an ingredient</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input
+              matInput
+              [formControl]="ingredientSearch"
+              [matAutocomplete]="auto"
+              placeholder="Start typing, e.g. flour"
+            />
+            <mat-autocomplete
+              #auto="matAutocomplete"
+              [displayWith]="displayIngredient"
+              (optionSelected)="addIngredient($event)"
+            >
+              @for (option of ingredientOptions$ | async; track option.id) {
+                <mat-option [value]="option">
+                  {{ option.name }}
+                  <span class="category">{{ option.category }}</span>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>Leave the amount empty for ingredients like "salt to taste".</mat-hint>
+          </mat-form-field>
+
+          @if (ingredients.length === 0) {
+            <p class="empty" [class.invalid]="ingredients.touched">Add at least one ingredient.</p>
+          }
+
+          <ul class="ingredient-list">
+            @for (row of ingredients.controls; track row; let i = $index) {
+              <li class="ingredient-row" [formGroup]="row">
+                <span class="name">{{ row.controls.ingredient.value.name }}</span>
+
+                <mat-form-field appearance="outline" class="quantity" subscriptSizing="dynamic">
+                  <mat-label>Amount</mat-label>
+                  <input matInput type="number" min="0" step="any" formControlName="quantity" />
+                  @if (row.controls.quantity.hasError('min')) {
+                    <mat-error>Must be greater than 0.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="unit" subscriptSizing="dynamic">
+                  <mat-label>Unit</mat-label>
+                  <mat-select formControlName="unit">
+                    @for (m of measurements; track m.value) {
+                      <mat-option [value]="m.value">{{ m.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="removeIngredient(i)"
+                  [attr.aria-label]="'Remove ' + row.controls.ingredient.value.name"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </li>
+            }
+          </ul>
+
+          <div class="actions">
+            <button mat-button type="button" matStepperPrevious>Back</button>
+            <button
+              mat-flat-button
+              type="button"
+              matStepperNext
+              (click)="ingredients.markAllAsTouched()"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </mat-step>
+
+      <mat-step label="Review">
+        @let info = basicInfo.getRawValue();
+        <div class="review">
+          <h2>{{ info.title }}</h2>
+          <dl>
+            <dt>Meal type</dt>
+            <dd>{{ lookupName(lookups.mealTypes, info.mealTypeId) }}</dd>
+            <dt>Dish type</dt>
+            <dd>{{ lookupName(lookups.dishTypes, info.dishTypeId) }}</dd>
+            <dt>Diet</dt>
+            <dd>{{ dietNames(lookups.dietTypes) || '—' }}</dd>
+            <dt>Servings</dt>
+            <dd>{{ info.servings }}</dd>
+            <dt>Preparation time</dt>
+            <dd>{{ info.prepTimeMinutes }} min</dd>
+          </dl>
+
+          <h3>Ingredients</h3>
+          <ul>
+            @for (row of ingredients.getRawValue(); track row.ingredient.id) {
+              <li>
+                {{ row.ingredient.name }}
+                @if (row.quantity) {
+                  — {{ row.quantity }} {{ row.unit ? unitLabel(row.unit) : '' }}
+                } @else {
+                  — to taste
+                }
+              </li>
+            }
+          </ul>
+
+          @if (errorMessage) {
+            <p class="error" role="alert">{{ errorMessage }}</p>
+          }
+
+          <div class="actions">
+            <button mat-button type="button" matStepperPrevious>Back</button>
+            <button mat-flat-button type="button" [disabled]="saving" (click)="submit()">
+              {{ saving ? 'Publishing…' : 'Publish recipe' }}
+            </button>
+          </div>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</section>

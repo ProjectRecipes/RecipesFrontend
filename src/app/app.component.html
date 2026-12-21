@@ -11,6 +11,11 @@
   }
 
   @if (auth.isLoggedIn()) {
+    <a mat-button routerLink="/recipes/new" routerLinkActive="active">
+      <mat-icon>add</mat-icon>
+      New recipe
+    </a>
+
     <a
       mat-icon-button
       routerLink="/notifications"
