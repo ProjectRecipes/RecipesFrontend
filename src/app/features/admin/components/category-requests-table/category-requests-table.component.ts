@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
@@ -15,6 +16,7 @@ import {
   DecisionType,
   STATUS_LABELS,
 } from '../../models/category-request.model';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { CatalogService } from '../../services/catalog.service';
 import { CategoryRequestAdminService } from '../../services/category-request-admin.service';
 import {
@@ -43,6 +45,8 @@ export class CategoryRequestsTable implements OnInit, AfterViewInit {
   private readonly catalogService = inject(CatalogService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly notificationService = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly statusLabels = STATUS_LABELS;
   readonly statuses = Object.keys(STATUS_LABELS) as CategoryRequestStatus[];
@@ -54,6 +58,14 @@ export class CategoryRequestsTable implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.load();
+
+    // A new request appears in the table as soon as its notification arrives (US-14.B).
+    this.notificationService.incoming$
+      .pipe(
+        filter((n) => n.type === 'CATEGORY_PROPOSAL_CREATED'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.load());
   }
 
   ngAfterViewInit(): void {

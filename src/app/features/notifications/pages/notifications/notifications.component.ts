@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -18,6 +19,7 @@ export class Notifications implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly notifications = signal<AppNotification[]>([]);
   readonly loading = signal(false);
@@ -25,6 +27,11 @@ export class Notifications implements OnInit {
 
   ngOnInit(): void {
     this.load();
+
+    // New notifications appear at the top of the list without refreshing (US-14.B).
+    this.notificationService.incoming$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((notification) => this.notifications.update((list) => [notification, ...list]));
   }
 
   load(): void {
