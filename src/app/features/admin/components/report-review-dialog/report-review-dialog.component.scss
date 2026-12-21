@@ -1,0 +1,46 @@
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: min(460px, 80vw);
+}
+
+h3 {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+}
+
+p {
+  margin: 0 0 4px;
+}
+
+.content-preview {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+}
+
+.preview-image {
+  display: block;
+  max-width: 100%;
+  max-height: 200px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+
+.text,
+.reason {
+  font-style: italic;
+}
+
+.muted {
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
