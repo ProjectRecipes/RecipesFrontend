@@ -77,20 +77,6 @@
               }
             </mat-form-field>
           </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Story (optional)</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              formControlName="story"
-              placeholder="Where does the recipe come from?"
-            ></textarea>
-            @if (basicInfo.controls.story.hasError('maxlength')) {
-              <mat-error>The story can have at most 5000 characters.</mat-error>
-            }
-          </mat-form-field>
-
           <div class="actions">
             <a mat-button routerLink="/">Cancel</a>
             <button mat-flat-button type="button" matStepperNext>Next</button>
@@ -176,10 +162,24 @@
         </div>
       </mat-step>
 
+      <mat-step [stepControl]="media" label="Photos & origin">
+        <app-media-step [form]="media" [locationStatus]="locationStatus" />
+        <div class="actions">
+          <button mat-button type="button" matStepperPrevious>Back</button>
+          <button mat-flat-button type="button" matStepperNext (click)="media.markAllAsTouched()">
+            Next
+          </button>
+        </div>
+      </mat-step>
+
       <mat-step label="Review">
         @let info = basicInfo.getRawValue();
+        @let mediaInfo = media.getRawValue();
         <div class="review">
           <h2>{{ info.title }}</h2>
+          @if (mediaInfo.mainPhoto; as photo) {
+            <app-file-preview class="review-photo" [file]="photo" />
+          }
           <dl>
             <dt>Meal type</dt>
             <dd>{{ lookupName(lookups.mealTypes, info.mealTypeId) }}</dd>
@@ -191,6 +191,12 @@
             <dd>{{ info.servings }}</dd>
             <dt>Preparation time</dt>
             <dd>{{ info.prepTimeMinutes }} min</dd>
+            <dt>More photos</dt>
+            <dd>{{ mediaInfo.photos.length }}</dd>
+            <dt>Video</dt>
+            <dd class="long-text">{{ mediaInfo.video?.name || mediaInfo.videoUrl || '—' }}</dd>
+            <dt>Origin</dt>
+            <dd>{{ originText() || '—' }}</dd>
           </dl>
 
           <h3>Ingredients</h3>
@@ -207,13 +213,26 @@
             }
           </ul>
 
+          @if (mediaInfo.story.trim()) {
+            <h3>Story</h3>
+            <p class="story">{{ mediaInfo.story }}</p>
+          }
+
+          @if (saving) {
+            <mat-progress-bar class="upload-bar" mode="indeterminate" aria-label="Uploading" />
+          }
           @if (errorMessage) {
             <p class="error" role="alert">{{ errorMessage }}</p>
           }
 
           <div class="actions">
-            <button mat-button type="button" matStepperPrevious>Back</button>
-            <button mat-flat-button type="button" [disabled]="saving" (click)="submit()">
+            <button mat-button type="button" matStepperPrevious [disabled]="saving">Back</button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="saving || locationStatus === 'searching'"
+              (click)="submit()"
+            >
               {{ saving ? 'Publishing…' : 'Publish recipe' }}
             </button>
           </div>

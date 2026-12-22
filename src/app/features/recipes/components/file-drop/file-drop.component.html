@@ -1,0 +1,22 @@
+<div
+  class="drop-zone"
+  [class.dragging]="dragging"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging = false"
+  (drop)="onDrop($event)"
+>
+  <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
+  <span>Drag & drop or</span>
+  <button mat-stroked-button type="button" (click)="picker.click()">{{ label }}</button>
+  @if (hint) {
+    <span class="hint">{{ hint }}</span>
+  }
+  <input
+    #picker
+    type="file"
+    hidden
+    [accept]="accept"
+    [multiple]="multiple"
+    (change)="onPicked(picker)"
+  />
+</div>

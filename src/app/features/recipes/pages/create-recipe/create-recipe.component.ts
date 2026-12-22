@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormArray,
@@ -14,13 +15,16 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import {
   Observable,
+  catchError,
   debounceTime,
   distinctUntilChanged,
   filter,
   forkJoin,
   map,
+  of,
   shareReplay,
   switchMap,
+  tap,
 } from 'rxjs';
 
 import { LookupItem } from '../../../../core/models/recipe.model';
@@ -32,7 +36,10 @@ import {
   Measurement,
   unitLabel,
 } from '../../../pantry/models/pantry.model';
-import { CreateRecipeRequest } from '../../models/create-recipe.model';
+import { LocationStatus } from '../../components/media-step/media-step.component';
+import { Coordinates, CreateRecipeRequest, RecipeOrigin } from '../../models/create-recipe.model';
+import { createMediaForm } from '../../models/media-form.model';
+import { GeocodingService } from '../../services/geocoding.service';
 import { RecipeService } from '../../services/recipe.service';
 
 type IngredientRow = FormGroup<{
@@ -61,6 +68,7 @@ export class CreateRecipe {
   private readonly fb = inject(FormBuilder);
   private readonly lookupService = inject(LookupService);
   private readonly recipeService = inject(RecipeService);
+  private readonly geocodingService = inject(GeocodingService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
@@ -83,10 +91,14 @@ export class CreateRecipe {
     dietTypeIds: [[] as number[]],
     servings: [4 as number | null, [Validators.required, Validators.min(1), Validators.max(100)]],
     prepTimeMinutes: [null as number | null, [Validators.required, Validators.min(1)]],
-    story: ['', Validators.maxLength(5000)],
   });
 
   readonly ingredients = new FormArray<IngredientRow>([], atLeastOne);
+
+  readonly media = createMediaForm();
+
+  locationStatus: LocationStatus = 'none';
+  private coordinates: Coordinates | null = null;
 
   readonly ingredientSearch = new FormControl<Ingredient | string>('', { nonNullable: true });
 
@@ -98,6 +110,37 @@ export class CreateRecipe {
     switchMap((name) => this.recipeService.searchIngredients(name)),
     map((options) => options.filter((option) => !this.isAdded(option.id))),
   );
+
+  constructor() {
+    this.media.valueChanges
+      .pipe(
+        map(() => this.originText()),
+        distinctUntilChanged(),
+        tap((place) => {
+          this.coordinates = null;
+          this.locationStatus = place ? 'searching' : 'none';
+        }),
+        debounceTime(1000), // Nominatim allows at most one request per second
+        switchMap((place) =>
+          place ? this.geocodingService.find(place).pipe(catchError(() => of(null))) : of(null),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((coordinates) => {
+        this.coordinates = coordinates;
+        if (this.originText()) {
+          this.locationStatus = coordinates ? 'found' : 'not-found';
+        }
+      });
+  }
+
+  originText(): string {
+    const { city, region, country } = this.media.getRawValue();
+    return [city, region, country]
+      .map((part) => part.trim())
+      .filter((part) => part)
+      .join(', ');
+  }
 
   displayIngredient(ingredient: Ingredient | string | null): string {
     return typeof ingredient === 'string' ? ingredient : (ingredient?.name ?? '');
@@ -128,15 +171,23 @@ export class CreateRecipe {
   }
 
   submit(): void {
-    if (this.basicInfo.invalid || this.ingredients.invalid || this.saving) {
+    const { mainPhoto, photos, video } = this.media.getRawValue();
+    if (
+      this.basicInfo.invalid ||
+      this.ingredients.invalid ||
+      this.media.invalid ||
+      !mainPhoto ||
+      this.saving
+    ) {
       this.basicInfo.markAllAsTouched();
       this.ingredients.markAllAsTouched();
+      this.media.markAllAsTouched();
       return;
     }
     this.saving = true;
     this.errorMessage = null;
 
-    this.recipeService.create(this.buildRequest()).subscribe({
+    this.recipeService.create(this.buildRequest(), { mainPhoto, photos, video }).subscribe({
       next: (recipe) => {
         this.snackBar.open(`"${recipe.title}" has been published.`, 'OK', { duration: 3000 });
         this.router.navigate(['/profile']);
@@ -164,6 +215,7 @@ export class CreateRecipe {
 
   private buildRequest(): CreateRecipeRequest {
     const info = this.basicInfo.getRawValue();
+    const { story, videoUrl } = this.media.getRawValue();
     return {
       title: info.title!.trim(),
       mealTypeId: info.mealTypeId!,
@@ -171,12 +223,28 @@ export class CreateRecipe {
       dietTypeIds: info.dietTypeIds ?? [],
       servings: info.servings!,
       prepTimeMinutes: info.prepTimeMinutes!,
-      story: info.story?.trim() || null,
+      story: story.trim() || null,
+      videoUrl: videoUrl.trim() || null,
+      origin: this.buildOrigin(),
       ingredients: this.ingredients.getRawValue().map((row) => ({
         ingredientId: row.ingredient.id,
         quantity: row.quantity,
         unit: row.quantity ? row.unit : null,
       })),
+    };
+  }
+
+  private buildOrigin(): RecipeOrigin | null {
+    if (!this.originText()) {
+      return null;
+    }
+    const { country, region, city } = this.media.getRawValue();
+    return {
+      country: country.trim() || null,
+      region: region.trim() || null,
+      city: city.trim() || null,
+      latitude: this.coordinates?.latitude ?? null,
+      longitude: this.coordinates?.longitude ?? null,
     };
   }
 }
