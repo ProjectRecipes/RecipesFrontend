@@ -12,10 +12,13 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatStepperModule } from '@angular/material/stepper';
 
 import { RecipesRoutingModule } from './recipes-routing.module';
+import { FileDrop } from './components/file-drop/file-drop.component';
+import { FilePreview } from './components/file-preview/file-preview.component';
+import { MediaStep } from './components/media-step/media-step.component';
 import { CreateRecipe } from './pages/create-recipe/create-recipe.component';
 
 @NgModule({
-  declarations: [CreateRecipe],
+  declarations: [CreateRecipe, FileDrop, FilePreview, MediaStep],
   imports: [
     CommonModule,
     ReactiveFormsModule,

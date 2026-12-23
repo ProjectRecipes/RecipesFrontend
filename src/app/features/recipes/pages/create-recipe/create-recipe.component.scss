@@ -109,6 +109,24 @@
     margin: 0;
     padding-left: 20px;
   }
+
+  .review-photo {
+    max-width: 400px;
+    margin-bottom: 16px;
+  }
+
+  .long-text {
+    overflow-wrap: anywhere;
+  }
+
+  .story {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .upload-bar {
+    margin-top: 16px;
+  }
 }
 
 .error {

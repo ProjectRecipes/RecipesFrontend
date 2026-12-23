@@ -1,0 +1,146 @@
+<form [formGroup]="form" class="media-step">
+  <section>
+    <h3>Main photo</h3>
+    @if (form.controls.mainPhoto.value; as photo) {
+      <div class="main-photo">
+        <app-file-preview [file]="photo" />
+        <button mat-stroked-button type="button" (click)="form.controls.mainPhoto.setValue(null)">
+          <mat-icon aria-hidden="true">delete</mat-icon>
+          Remove
+        </button>
+      </div>
+    } @else {
+      <app-file-drop
+        label="Choose main photo"
+        hint="PNG, JPG, WebP or GIF, up to 10 MB"
+        [accept]="photoAccept"
+        (filesChosen)="setMainPhoto($event)"
+      />
+    }
+    @if (mainPhotoError) {
+      <p class="error" role="alert">{{ mainPhotoError }}</p>
+    } @else if (form.controls.mainPhoto.invalid && form.controls.mainPhoto.touched) {
+      <p class="error" role="alert">The main photo is required.</p>
+    }
+  </section>
+
+  <section>
+    <h3>More photos (optional)</h3>
+    @if (form.controls.photos.value.length > 0) {
+      <div class="photo-grid">
+        @for (photo of form.controls.photos.value; track photo) {
+          <div class="photo">
+            <app-file-preview [file]="photo" />
+            <button
+              mat-icon-button
+              type="button"
+              class="remove"
+              [attr.aria-label]="'Remove ' + photo.name"
+              (click)="removePhoto(photo)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    }
+    @if (form.controls.photos.value.length < maxPhotos) {
+      <app-file-drop
+        label="Add photos"
+        [hint]="'Up to ' + maxPhotos + ' photos, 10 MB each'"
+        [accept]="photoAccept"
+        [multiple]="true"
+        (filesChosen)="addPhotos($event)"
+      />
+    }
+    @if (photosError) {
+      <p class="error" role="alert">{{ photosError }}</p>
+    }
+  </section>
+
+  <section>
+    <h3>Video (optional)</h3>
+    @if (form.controls.video.value; as video) {
+      <div class="video-file">
+        <mat-icon aria-hidden="true">movie</mat-icon>
+        <span class="file-name">{{ video.name }}</span>
+        <button mat-icon-button type="button" aria-label="Remove video" (click)="removeVideo()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Video link</mat-label>
+        <mat-icon matPrefix aria-hidden="true">link</mat-icon>
+        <input matInput type="url" formControlName="videoUrl" placeholder="https://" />
+        @if (form.controls.videoUrl.hasError('pattern')) {
+          <mat-error>The link must start with http:// or https://.</mat-error>
+        } @else if (form.controls.videoUrl.hasError('maxlength')) {
+          <mat-error>The link can have at most 255 characters.</mat-error>
+        }
+      </mat-form-field>
+      @if (!form.controls.videoUrl.value) {
+        <app-file-drop
+          label="Choose video"
+          icon="video_call"
+          hint="MP4, WebM or MOV, up to 100 MB"
+          [accept]="videoAccept"
+          (filesChosen)="setVideo($event)"
+        />
+      }
+    }
+    @if (videoError) {
+      <p class="error" role="alert">{{ videoError }}</p>
+    }
+  </section>
+
+  <section>
+    <h3>Origin (optional)</h3>
+    <div class="origin-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Country</mat-label>
+        <input matInput formControlName="country" maxlength="100" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Region</mat-label>
+        <input matInput formControlName="region" maxlength="100" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city" maxlength="100" />
+      </mat-form-field>
+    </div>
+    <p class="location" aria-live="polite">
+      @switch (locationStatus) {
+        @case ('searching') {
+          Looking for the place on the map…
+        }
+        @case ('found') {
+          Place found on the map.
+        }
+        @case ('not-found') {
+          The place was not found on the map. The recipe will be saved without coordinates.
+        }
+      }
+      <span class="attribution">
+        Search by
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+          >© OpenStreetMap</a
+        >
+      </span>
+    </p>
+  </section>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Story (optional)</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      formControlName="story"
+      placeholder="What makes this recipe special?"
+    ></textarea>
+    @if (form.controls.story.hasError('maxlength')) {
+      <mat-error>The story can have at most 5000 characters.</mat-error>
+    }
+  </mat-form-field>
+</form>
