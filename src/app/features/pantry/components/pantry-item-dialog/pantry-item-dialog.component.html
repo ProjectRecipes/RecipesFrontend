@@ -59,7 +59,27 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Expiry date (optional)</mat-label>
-      <input matInput type="date" formControlName="expiryDate" />
+      <!-- Read-only: the date is chosen in the calendar, so it can never be incomplete. -->
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="expiryDate"
+        readonly
+        (click)="picker.open()"
+      />
+      @if (form.controls.expiryDate.value) {
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Clear expiry date"
+          (click)="form.controls.expiryDate.setValue(null)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <mat-datepicker-toggle matSuffix [for]="picker" />
+      <mat-datepicker #picker />
     </mat-form-field>
   </mat-dialog-content>
 
