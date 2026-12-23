@@ -1,0 +1,189 @@
+@if (state$ | async; as state) {
+  @switch (state.status) {
+    @case ('loaded') {
+      @let recipe = state.recipe;
+      <article class="recipe">
+        <header class="header">
+          <div>
+            <h1>{{ recipe.title }}</h1>
+            <p class="byline">
+              by
+              <a [routerLink]="['/profile', recipe.author.username]">{{
+                recipe.author.username
+              }}</a>
+              · {{ recipe.createdAt | date: 'mediumDate' }}
+            </p>
+          </div>
+          @if (state.isAuthor) {
+            <div class="actions">
+              <a mat-stroked-button [routerLink]="['/recipes', recipe.id, 'edit']">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Edit
+              </a>
+              <button mat-stroked-button type="button" (click)="delete(recipe)">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+                Delete
+              </button>
+            </div>
+          }
+        </header>
+
+        <div class="main-photo">
+          @if (state.photos[photoIndex]; as photo) {
+            <img [src]="photo.url" [alt]="recipe.title" />
+          } @else {
+            <mat-icon class="placeholder" aria-hidden="true">restaurant</mat-icon>
+          }
+        </div>
+        @if (state.photos.length > 1) {
+          <div class="thumbnails">
+            @for (photo of state.photos; track photo.id; let i = $index) {
+              <button
+                type="button"
+                class="thumbnail"
+                [class.selected]="i === photoIndex"
+                [attr.aria-label]="'Show photo ' + (i + 1)"
+                [attr.aria-pressed]="i === photoIndex"
+                (click)="photoIndex = i"
+              >
+                <img [src]="photo.url" alt="" />
+              </button>
+            }
+          </div>
+        }
+
+        <ul class="facts">
+          <li>
+            <mat-icon aria-hidden="true">schedule</mat-icon>
+            {{ formatTime(recipe.prepTimeMinutes) }}
+          </li>
+          <li>
+            <mat-icon aria-hidden="true">group</mat-icon>
+            {{ recipe.servings }} {{ recipe.servings === 1 ? 'serving' : 'servings' }}
+          </li>
+          <li>
+            <mat-icon aria-hidden="true">restaurant_menu</mat-icon>
+            {{ recipe.mealType.name }} · {{ recipe.dishType.name }}
+          </li>
+          @if (originText(recipe); as origin) {
+            <li>
+              <mat-icon aria-hidden="true">location_on</mat-icon>
+              {{ origin }}
+            </li>
+          }
+        </ul>
+
+        @if (recipe.dietTypes.length > 0) {
+          <mat-chip-set aria-label="Diet types">
+            @for (diet of recipe.dietTypes; track diet.id) {
+              <mat-chip>{{ diet.name }}</mat-chip>
+            }
+          </mat-chip-set>
+        }
+
+        <section>
+          <h2>Allergens</h2>
+          @if (recipe.allergens.length > 0) {
+            <mat-chip-set aria-label="Allergens">
+              @for (allergen of recipe.allergens; track allergen.id) {
+                <mat-chip class="allergen">
+                  <mat-icon matChipAvatar aria-hidden="true">warning</mat-icon>
+                  {{ allergen.name }}
+                </mat-chip>
+              }
+            </mat-chip-set>
+          } @else {
+            <p class="muted">No known allergens.</p>
+          }
+        </section>
+
+        <section>
+          <h2>Ingredients</h2>
+          <ul class="ingredients">
+            @for (item of recipe.ingredients; track $index) {
+              <li>
+                <span [class.branded]="item.brand" [style.color]="item.textColor">
+                  {{ item.name }}
+                  @if (item.brand) {
+                    ({{ item.brand }})
+                  }
+                </span>
+                <span class="amount">
+                  @if (item.quantity) {
+                    {{ item.quantity }} {{ item.unit ? unitLabel(item.unit) : '' }}
+                  } @else {
+                    to taste
+                  }
+                </span>
+              </li>
+            } @empty {
+              <li class="muted">No ingredients.</li>
+            }
+          </ul>
+        </section>
+
+        @if (recipe.steps.length > 0) {
+          <section>
+            <h2>Preparation</h2>
+            <ol class="steps">
+              @for (step of recipe.steps; track step.stepOrder) {
+                <li>
+                  @if (step.title) {
+                    <h3>{{ step.title }}</h3>
+                  }
+                  <p class="muted">
+                    {{ preparationTypeLabels[step.preparationType] }}
+                    @if (step.durationMinutes) {
+                      · {{ formatTime(step.durationMinutes) }}
+                    }
+                  </p>
+                  <p class="text">{{ step.description }}</p>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+
+        @if (recipe.videoUrl; as videoUrl) {
+          <section>
+            <h2>Video</h2>
+            @if (isUploadedVideo(videoUrl)) {
+              <video class="video" controls preload="metadata" [src]="videoUrl"></video>
+            } @else {
+              <a mat-stroked-button [href]="videoUrl" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">play_circle</mat-icon>
+                Watch the video
+              </a>
+            }
+          </section>
+        }
+
+        @if (recipe.story) {
+          <section>
+            <h2>Story</h2>
+            <p class="text">{{ recipe.story }}</p>
+          </section>
+        }
+      </article>
+    }
+    @case ('loading') {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading recipe" />
+    }
+    @case ('not-found') {
+      <div class="message">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <h1>Recipe not found</h1>
+        <p>This recipe does not exist or has been deleted.</p>
+        <a mat-flat-button routerLink="/">Back to home</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="message" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <h1>Something went wrong</h1>
+        <p>The recipe could not be loaded. Please try again later.</p>
+        <a mat-flat-button routerLink="/">Back to home</a>
+      </div>
+    }
+  }
+}

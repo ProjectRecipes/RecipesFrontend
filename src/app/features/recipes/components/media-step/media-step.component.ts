@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 
-import { MediaForm } from '../../models/media-form.model';
+import { MediaForm, Photo } from '../../models/media-form.model';
 import {
   MAX_EXTRA_PHOTOS,
   PHOTO_ACCEPT,
@@ -49,7 +49,7 @@ export class MediaStep {
     this.form.controls.photos.setValue(photos.slice(0, MAX_EXTRA_PHOTOS));
   }
 
-  removePhoto(photo: File): void {
+  removePhoto(photo: Photo): void {
     const { photos } = this.form.controls;
     photos.setValue(photos.value.filter((item) => item !== photo));
     this.photosError = null;

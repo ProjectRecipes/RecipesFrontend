@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { RecipeSummary } from '../../../core/models/recipe.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ReportDialog, ReportDialogData } from '../report-dialog/report-dialog.component';
+import { formatTime } from '../../../core/utils/format-time';
 
 @Component({
   selector: 'app-recipe-card',
@@ -17,9 +18,15 @@ export class RecipeCard {
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
 
+  readonly formatTime = formatTime;
+
   /** Logged-in users can report other users' recipes; the administrator reviews reports instead. */
   get canReport(): boolean {
-    return this.auth.isLoggedIn() && !this.auth.isAdmin() && this.auth.getUsername() !== this.recipe.author.username;
+    return (
+      this.auth.isLoggedIn() &&
+      !this.auth.isAdmin() &&
+      this.auth.getUsername() !== this.recipe.author.username
+    );
   }
 
   openReport(event: Event): void {
@@ -32,14 +39,5 @@ export class RecipeCard {
   /** All diet types joined into one line, e.g. "vegetarian, lenten". */
   dietNames(): string {
     return this.recipe.dietTypes.map((d) => d.name).join(', ');
-  }
-
-  formatTime(minutes: number): string {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h === 0) {
-      return `${m} min`;
-    }
-    return m === 0 ? `${h} h` : `${h} h ${m} min`;
   }
 }

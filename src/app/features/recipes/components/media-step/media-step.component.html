@@ -28,14 +28,14 @@
     <h3>More photos (optional)</h3>
     @if (form.controls.photos.value.length > 0) {
       <div class="photo-grid">
-        @for (photo of form.controls.photos.value; track photo) {
+        @for (photo of form.controls.photos.value; track photo; let i = $index) {
           <div class="photo">
             <app-file-preview [file]="photo" />
             <button
               mat-icon-button
               type="button"
               class="remove"
-              [attr.aria-label]="'Remove ' + photo.name"
+              [attr.aria-label]="'Remove photo ' + (i + 1)"
               (click)="removePhoto(photo)"
             >
               <mat-icon>close</mat-icon>

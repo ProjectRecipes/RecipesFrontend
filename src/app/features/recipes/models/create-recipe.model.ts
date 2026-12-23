@@ -1,4 +1,5 @@
 import { Measurement } from '../../pantry/models/pantry.model';
+import { RecipeStep } from './recipe.model';
 
 export interface RecipeIngredientRequest {
   ingredientId: number;
@@ -32,13 +33,14 @@ export interface CreateRecipeRequest {
   ingredients: RecipeIngredientRequest[];
 }
 
-export interface RecipeFiles {
-  mainPhoto: File;
-  photos: File[];
-  video: File | null;
+export interface UpdateRecipeRequest extends CreateRecipeRequest {
+  steps: Omit<RecipeStep, 'stepOrder'>[];
+  removeImageIds: number[];
+  removeVideo: boolean;
 }
 
-export interface CreatedRecipe {
-  id: number;
-  title: string;
+export interface RecipeFiles {
+  mainPhoto: File | null;
+  photos: File[];
+  video: File | null;
 }

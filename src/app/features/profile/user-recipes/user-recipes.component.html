@@ -29,7 +29,25 @@
     } @else {
       <div class="grid">
         @for (recipe of state.page.content; track recipe.id) {
-          <app-recipe-card [recipe]="recipe" />
+          <div class="recipe">
+            <app-recipe-card [recipe]="recipe" />
+            @if (isOwn) {
+              <div class="recipe-actions">
+                <a mat-button [routerLink]="['/recipes', recipe.id, 'edit']">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                  Edit
+                </a>
+                <button
+                  mat-button
+                  type="button"
+                  (click)="delete(recipe, state.page.content.length)"
+                >
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  Delete
+                </button>
+              </div>
+            }
+          </div>
         }
       </div>
       @if (state.page.totalPages > 1) {

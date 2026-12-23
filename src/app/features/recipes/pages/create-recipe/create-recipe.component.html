@@ -1,7 +1,10 @@
 <section class="create-recipe">
-  <h1>New recipe</h1>
+  <h1>{{ recipeId ? 'Edit recipe' : 'New recipe' }}</h1>
 
-  @if (lookups$ | async; as lookups) {
+  @if (loadError) {
+    <p class="error" role="alert">{{ loadError }}</p>
+    <a mat-button routerLink="/profile">Back to my profile</a>
+  } @else if (lookups$ | async; as lookups) {
     <mat-stepper linear #stepper class="stepper">
       <!-- Step 1: basic info -->
       <mat-step [stepControl]="basicInfo" label="Basic info">
@@ -78,7 +81,7 @@
             </mat-form-field>
           </div>
           <div class="actions">
-            <a mat-button routerLink="/">Cancel</a>
+            <a mat-button [routerLink]="recipeId ? ['/recipes', recipeId] : '/'">Cancel</a>
             <button mat-flat-button type="button" matStepperNext>Next</button>
           </div>
         </form>
@@ -233,7 +236,11 @@
               [disabled]="saving || locationStatus === 'searching'"
               (click)="submit()"
             >
-              {{ saving ? 'Publishing…' : 'Publish recipe' }}
+              @if (saving) {
+                Saving…
+              } @else {
+                {{ recipeId ? 'Save changes' : 'Publish recipe' }}
+              }
             </button>
           </div>
         </div>
