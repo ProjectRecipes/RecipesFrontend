@@ -1,10 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { FormBuilder, FormGroupDirective, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { CategoryRequest, STATUS_LABELS } from '../../models/category-request.model';
 import { CategoryRequestService } from '../../services/category-request.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 const EXPLANATION_MAX_LENGTH = 500;
 
@@ -19,6 +22,8 @@ export class CategoryRequests implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly snackBar = inject(MatSnackBar);
   private readonly requestService = inject(CategoryRequestService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly statusLabels = STATUS_LABELS;
   readonly explanationMaxLength = EXPLANATION_MAX_LENGTH;
@@ -35,6 +40,14 @@ export class CategoryRequests implements OnInit {
 
   ngOnInit(): void {
     this.loadRequests();
+
+    // The status changes as soon as the administrator's decision arrives (US-14.B).
+    this.notificationService.incoming$
+      .pipe(
+        filter((n) => n.type === 'CATEGORY_PROPOSAL_RESOLVED'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.loadRequests());
   }
 
   loadRequests(): void {
