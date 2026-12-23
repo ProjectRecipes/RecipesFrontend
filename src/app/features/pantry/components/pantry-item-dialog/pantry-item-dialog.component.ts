@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -15,6 +16,20 @@ export interface PantryItemDialogData {
 /** The ingredient must be chosen from the list, not only typed. */
 function ingredientSelected(control: AbstractControl): ValidationErrors | null {
   return typeof control.value === 'object' && control.value !== null ? null : { notSelected: true };
+}
+
+/** yyyy-MM-dd from the backend -> date for the calendar. */
+function toDate(value: string | null | undefined): Date | null {
+  if (!value) {
+    return null;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Date from the calendar -> yyyy-MM-dd. toISOString() is not used because it converts to UTC and can move the day. */
+function toIsoDate(date: Date | null): string | null {
+  return date ? formatDate(date, 'yyyy-MM-dd', 'en-US') : null;
 }
 
 @Component({
@@ -39,7 +54,7 @@ export class PantryItemDialog {
     brand: new FormControl(this.data.item?.brand ?? '', Validators.maxLength(100)),
     quantity: new FormControl<number | null>(this.data.item?.quantity ?? null, Validators.min(0.01)),
     unit: new FormControl<Measurement | null>(this.data.item?.unit ?? null),
-    expiryDate: new FormControl(this.data.item?.expiryDate ?? ''),
+    expiryDate: new FormControl<Date | null>(toDate(this.data.item?.expiryDate)),
   });
 
   /** Ingredients from the predefined list that match the typed text. */
@@ -74,7 +89,7 @@ export class PantryItemDialog {
       brand: value.brand?.trim() || null,
       quantity: value.quantity,
       unit: value.unit,
-      expiryDate: value.expiryDate || null,
+      expiryDate: toIsoDate(value.expiryDate),
     };
     this.dialogRef.close(request);
   }
