@@ -11,9 +11,11 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
+  EMPTY,
   Observable,
   catchError,
   debounceTime,
@@ -28,8 +30,13 @@ import {
 } from 'rxjs';
 
 import { LookupItem } from '../../../../core/models/recipe.model';
+import { AuthService } from '../../../../core/services/auth.service';
 import { LookupService } from '../../../../core/services/lookup.service';
 import { apiErrorMessage } from '../../../../core/utils/api-error';
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {
   Ingredient,
   MEASUREMENTS,
@@ -37,13 +44,22 @@ import {
   unitLabel,
 } from '../../../pantry/models/pantry.model';
 import { LocationStatus } from '../../components/media-step/media-step.component';
-import { Coordinates, CreateRecipeRequest, RecipeOrigin } from '../../models/create-recipe.model';
+import {
+  Coordinates,
+  CreateRecipeRequest,
+  RecipeFiles,
+  RecipeOrigin,
+  UpdateRecipeRequest,
+} from '../../models/create-recipe.model';
 import { createMediaForm } from '../../models/media-form.model';
+import { Recipe, isUploadedVideo } from '../../models/recipe.model';
 import { GeocodingService } from '../../services/geocoding.service';
 import { RecipeService } from '../../services/recipe.service';
 
+type RowIngredient = Pick<Ingredient, 'id' | 'name'>;
+
 type IngredientRow = FormGroup<{
-  ingredient: FormControl<Ingredient>;
+  ingredient: FormControl<RowIngredient>;
   quantity: FormControl<number | null>;
   unit: FormControl<Measurement | null>;
 }>;
@@ -71,18 +87,37 @@ export class CreateRecipe {
   private readonly geocodingService = inject(GeocodingService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly authService = inject(AuthService);
+
+  readonly recipeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  private recipe: Recipe | null = null;
 
   readonly measurements = MEASUREMENTS;
   readonly unitLabel = unitLabel;
 
   saving = false;
   errorMessage: string | null = null;
+  loadError: string | null = null;
 
   readonly lookups$: Observable<Lookups> = forkJoin({
     mealTypes: this.lookupService.getAll('meal-types'),
     dishTypes: this.lookupService.getAll('dish-types'),
     dietTypes: this.lookupService.getAll('diet-types'),
-  }).pipe(shareReplay(1));
+    recipe: this.recipeId ? this.recipeService.getById(Number(this.recipeId)) : of(null),
+  }).pipe(
+    filter(({ recipe }) => !recipe || this.canEdit(recipe)),
+    tap(({ recipe }) => {
+      if (recipe) {
+        this.fillForm(recipe);
+      }
+    }),
+    catchError((error: HttpErrorResponse) => {
+      this.loadError = apiErrorMessage(error, 'The form could not be loaded.');
+      return EMPTY;
+    }),
+    shareReplay(1),
+  );
 
   readonly basicInfo = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(150)]],
@@ -99,6 +134,8 @@ export class CreateRecipe {
 
   locationStatus: LocationStatus = 'none';
   private coordinates: Coordinates | null = null;
+  /** The place that `coordinates` belong to. */
+  private place = '';
 
   readonly ingredientSearch = new FormControl<Ingredient | string>('', { nonNullable: true });
 
@@ -115,8 +152,9 @@ export class CreateRecipe {
     this.media.valueChanges
       .pipe(
         map(() => this.originText()),
-        distinctUntilChanged(),
+        filter((place) => place !== this.place),
         tap((place) => {
+          this.place = place;
           this.coordinates = null;
           this.locationStatus = place ? 'searching' : 'none';
         }),
@@ -149,7 +187,7 @@ export class CreateRecipe {
   addIngredient(event: MatAutocompleteSelectedEvent): void {
     const ingredient = event.option.value as Ingredient;
     if (!this.isAdded(ingredient.id)) {
-      this.ingredients.push(this.createIngredientRow(ingredient));
+      this.ingredients.push(this.createIngredientRow(ingredient, ingredient.unit));
     }
     this.ingredientSearch.setValue('');
   }
@@ -171,26 +209,46 @@ export class CreateRecipe {
   }
 
   submit(): void {
-    const { mainPhoto, photos, video } = this.media.getRawValue();
-    if (
-      this.basicInfo.invalid ||
-      this.ingredients.invalid ||
-      this.media.invalid ||
-      !mainPhoto ||
-      this.saving
-    ) {
+    if (this.saving) {
+      return;
+    }
+    if (this.basicInfo.invalid || this.ingredients.invalid || this.media.invalid) {
       this.basicInfo.markAllAsTouched();
       this.ingredients.markAllAsTouched();
       this.media.markAllAsTouched();
       return;
     }
+
+    const recipe = this.recipe;
+    if (!recipe) {
+      this.save(this.recipeService.create(this.buildRequest(), this.newFiles()), 'published');
+      return;
+    }
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        data: {
+          title: 'Save changes',
+          message: `Are you sure you want to change "${recipe.title}"?`,
+          confirmText: 'Save',
+        },
+      })
+      .afterClosed()
+      .pipe(filter((confirmed) => confirmed === true))
+      .subscribe(() =>
+        this.save(
+          this.recipeService.update(recipe.id, this.buildUpdateRequest(recipe), this.newFiles()),
+          'updated',
+        ),
+      );
+  }
+
+  private save(request$: Observable<Recipe>, action: string): void {
     this.saving = true;
     this.errorMessage = null;
-
-    this.recipeService.create(this.buildRequest(), { mainPhoto, photos, video }).subscribe({
+    request$.subscribe({
       next: (recipe) => {
-        this.snackBar.open(`"${recipe.title}" has been published.`, 'OK', { duration: 3000 });
-        this.router.navigate(['/profile']);
+        this.snackBar.open(`"${recipe.title}" has been ${action}.`, 'OK', { duration: 3000 });
+        this.router.navigate(['/recipes', recipe.id]);
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
@@ -199,11 +257,68 @@ export class CreateRecipe {
     });
   }
 
-  private createIngredientRow(ingredient: Ingredient): IngredientRow {
+  /** Other users are sent to the recipe page instead of the form. */
+  private canEdit(recipe: Recipe): boolean {
+    const isAuthor = recipe.author.username === this.authService.getUsername();
+    if (!isAuthor) {
+      this.router.navigate(['/recipes', recipe.id], { replaceUrl: true });
+    }
+    return isAuthor;
+  }
+
+  private fillForm(recipe: Recipe): void {
+    this.recipe = recipe;
+    this.basicInfo.setValue({
+      title: recipe.title,
+      mealTypeId: recipe.mealType.id,
+      dishTypeId: recipe.dishType.id,
+      dietTypeIds: recipe.dietTypes.map((type) => type.id),
+      servings: recipe.servings,
+      prepTimeMinutes: recipe.prepTimeMinutes,
+    });
+    recipe.ingredients.forEach((item) =>
+      this.ingredients.push(
+        this.createIngredientRow(
+          { id: item.ingredientId, name: item.name },
+          item.unit,
+          item.quantity,
+        ),
+      ),
+    );
+
+    const { videoUrl, origin } = recipe;
+    const isFile = videoUrl !== null && isUploadedVideo(videoUrl);
+    this.media.setValue(
+      {
+        mainPhoto: recipe.mainImage,
+        photos: recipe.images,
+        video: isFile ? { name: 'Current video', url: videoUrl } : null,
+        videoUrl: isFile ? '' : (videoUrl ?? ''),
+        country: origin?.country ?? '',
+        region: origin?.region ?? '',
+        city: origin?.city ?? '',
+        story: recipe.story ?? '',
+      },
+      { emitEvent: false },
+    );
+    this.place = this.originText();
+    if (origin?.latitude != null && origin.longitude != null) {
+      this.coordinates = { latitude: origin.latitude, longitude: origin.longitude };
+    }
+    if (this.place) {
+      this.locationStatus = this.coordinates ? 'found' : 'not-found';
+    }
+  }
+
+  private createIngredientRow(
+    ingredient: RowIngredient,
+    unit: Measurement | null,
+    quantity: number | null = null,
+  ): IngredientRow {
     return new FormGroup({
       ingredient: new FormControl(ingredient, { nonNullable: true }),
-      quantity: new FormControl<number | null>(null, Validators.min(0.01)),
-      unit: new FormControl<Measurement | null>(ingredient.unit),
+      quantity: new FormControl<number | null>(quantity, Validators.min(0.01)),
+      unit: new FormControl<Measurement | null>(unit),
     });
   }
 
@@ -231,6 +346,31 @@ export class CreateRecipe {
         quantity: row.quantity,
         unit: row.quantity ? row.unit : null,
       })),
+    };
+  }
+
+  private buildUpdateRequest(recipe: Recipe): UpdateRecipeRequest {
+    const { photos, video, videoUrl } = this.media.getRawValue();
+    return {
+      ...this.buildRequest(),
+      steps: recipe.steps.map(({ title, description, preparationType, durationMinutes }) => ({
+        title,
+        description,
+        preparationType,
+        durationMinutes,
+      })),
+      removeImageIds: recipe.images.filter((image) => !photos.includes(image)).map(({ id }) => id),
+      removeVideo: recipe.videoUrl !== null && !video && !videoUrl.trim(),
+    };
+  }
+
+  /** Files chosen in the form, without the ones that are already on the server. */
+  private newFiles(): RecipeFiles {
+    const { mainPhoto, photos, video } = this.media.getRawValue();
+    return {
+      mainPhoto: mainPhoto instanceof File ? mainPhoto : null,
+      photos: photos.filter((photo) => photo instanceof File),
+      video: video instanceof File ? video : null,
     };
   }
 

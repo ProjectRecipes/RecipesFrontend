@@ -33,6 +33,7 @@
 
   .report-button {
     position: absolute;
+    z-index: 2;
     top: 4px;
     right: 4px;
     background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
@@ -82,4 +83,26 @@ mat-card-header {
 
 .allergen {
   --mat-chip-label-text-size: 12px;
+}
+
+.title-link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 16px;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: -2px;
+    }
+  }
 }

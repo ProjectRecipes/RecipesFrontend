@@ -77,7 +77,11 @@
           }
         </mat-card-content>
       </mat-card>
-      <app-user-recipes [username]="state.profile.username" [isOwn]="state.isOwn" />
+      <app-user-recipes
+        [username]="state.profile.username"
+        [isOwn]="state.isOwn"
+        (recipeDeleted)="state.profile.recipeCount = state.profile.recipeCount - 1"
+      />
     } @else if (state.status === 'not-found') {
       <div class="message">
         <mat-icon aria-hidden="true">person_off</mat-icon>

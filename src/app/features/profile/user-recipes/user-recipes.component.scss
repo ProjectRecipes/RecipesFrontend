@@ -40,3 +40,17 @@
   justify-content: center;
   padding: 48px 0;
 }
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+
+  app-recipe-card {
+    flex: 1;
+  }
+}
+
+.recipe-actions {
+  display: flex;
+  justify-content: flex-end;
+}

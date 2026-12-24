@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ReactiveFormsModule } from '@angular/forms';
-
+import { RouterModule } from '@angular/router';
 import { RecipeCard } from './components/recipe-card/recipe-card.component';
 import { ConfirmDialog } from './components/confirm-dialog/confirm-dialog.component';
 import { ReportDialog } from './components/report-dialog/report-dialog.component';
@@ -21,6 +21,7 @@ import { ReportDialog } from './components/report-dialog/report-dialog.component
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterModule,
     MatCardModule,
     MatChipsModule,
     MatIconModule,
